@@ -172,7 +172,7 @@ const TenderCareReports = (() => {
     </style></head><body>
     <div class="page">
       <div class="header">
-        <div class="logo">RV</div>
+        <div class="logo">${config?.acronym || 'TCS'}</div>
         <div><h1>${school}</h1><h2>${config.motto}</h2><h2>${addr}</h2></div>
       </div>
       <div style="text-align:center;background:#0080c8;color:#fff;padding:8px;border-radius:8px;margin-bottom:20px;letter-spacing:2px;font-weight:700">
@@ -1108,7 +1108,7 @@ const TenderCareReports = (() => {
           </div>
 
           <div class="report-header">
-            <div class="logo">RV</div>
+            <div class="logo">${config?.acronym || 'TCS'}</div>
             <div>
               <h1>${school}</h1>
               <p class="school-sub">${addr}</p>
@@ -1260,7 +1260,7 @@ const TenderCareReports = (() => {
           <!-- Pass Header -->
           <div class="pass-header">
             <div class="pass-brand">
-              <div class="pass-logo">RV</div>
+              <div class="pass-logo">${config?.acronym || 'TCS'}</div>
               <div>
                 <div class="school-name">${school}</div>
                 <div class="school-motto">${config.motto} &bull; ${addr}</div>
@@ -1827,7 +1827,7 @@ const TenderCareReports = (() => {
           <!-- Reminder Header -->
           <div class="slip-header">
             <div class="slip-brand">
-              <div class="slip-logo">RV</div>
+              <div class="slip-logo">${config?.acronym || 'TCS'}</div>
               <div>
                 <div class="school-name">${school}</div>
                 <div class="school-motto">${config.motto} &bull; ${addr}</div>
@@ -2707,7 +2707,7 @@ const TenderCareReports = (() => {
     <!-- Main Header -->
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:18px">
       <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:52px;height:52px;background:linear-gradient(135deg,#0284c7,#0369a1);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">RV</div>
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#0284c7,#0369a1);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">${config?.acronym || 'TCS'}</div>
         <div>
           <h1 style="font-size:22px;font-weight:900;color:#0c4a6e;letter-spacing:-.5px">${school}</h1>
           <div style="font-size:12px;color:#64748b">${motto} &bull; ${addr} &bull; Tel: ${phone}</div>
@@ -2823,7 +2823,7 @@ const TenderCareReports = (() => {
     <!-- Header -->
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #059669;padding-bottom:12px;margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:52px;height:52px;background:linear-gradient(135deg,#059669,#047857);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">RV</div>
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#059669,#047857);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">${config?.acronym || 'TCS'}</div>
         <div>
           <h1 style="font-size:22px;font-weight:900;color:#064e3b;letter-spacing:-.5px">${school}</h1>
           <div style="font-size:12px;color:#64748b">${motto} &bull; ${addr} &bull; Tel: ${phone}</div>
@@ -2999,7 +2999,7 @@ const TenderCareReports = (() => {
     <!-- Header -->
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #b91c1c;padding-bottom:12px;margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:52px;height:52px;background:linear-gradient(135deg,#dc2626,#991b1b);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">RV</div>
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#dc2626,#991b1b);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">${config?.acronym || 'TCS'}</div>
         <div>
           <h1 style="font-size:22px;font-weight:900;color:#7f1d1d;letter-spacing:-.5px">${school}</h1>
           <div style="font-size:12px;color:#64748b">${motto} &bull; ${addr} &bull; Tel: ${phone}</div>
@@ -3946,7 +3946,7 @@ const TenderCareReports = (() => {
         +   '<div class="inv-brand">'
         +     '<div class="inv-crest">'
         +       '<div class="crest-circle">'
-        +         '<span class="crest-text">RV</span>'
+        +         '<span class="crest-text">' + (cfg.acronym || 'TCS') + '</span>'
         +       '</div>'
         +     '</div>'
         +     '<div class="inv-sch-details">'

@@ -633,6 +633,20 @@ window.TenderCareFirebase = {
     }
   },
 
+  // ── Institutional School Settings ───────────────────────────────────────
+  async saveSchoolConfig(config) {
+    if (!isFirebaseConfigured || !db || !config) { this._setSyncStatus("local", "Local Mode"); return; }
+    try {
+      const clean = this._sanitize(config);
+      clean.updatedAt = new Date().toISOString();
+      await setDoc(doc(db, "schoolSettings", "institutionalConfig"), clean, { merge: true });
+      this._setSyncStatus("synced", "Cloud Synced");
+      console.log("[TenderCare Firebase] School configuration synced to cloud.");
+    } catch (e) {
+      console.warn("[TenderCare Firebase] saveSchoolConfig failed:", e.message);
+    }
+  },
+
   // ── Audit Logs (Local Storage Managed - Zero Quota Overhead) ────────────
   async saveLog(log) {
     // Audit logs are stored & pruned in TenderCareDB (localStorage).
@@ -1000,6 +1014,29 @@ window.TenderCareFirebase = {
       }
       this._setSyncStatus("synced", "Cloud Synced");
     }, e => console.warn("[Realtime] staffLoans sync warning:", e.message));
+
+    // 11. Listen for Institutional School Settings
+    onSnapshot(doc(db, "schoolSettings", "institutionalConfig"), docSnap => {
+      if (!docSnap.exists()) return;
+      const cloudCfg = docSnap.data();
+      if (!cloudCfg || typeof cloudCfg !== "object") return;
+      try {
+        const localDb = window.TenderCareDB ? window.TenderCareDB.get() : null;
+        if (localDb) {
+          localDb.config = Object.assign({}, localDb.config || {}, cloudCfg);
+          window.TenderCareDB.save(localDb);
+        }
+        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cloudCfg));
+        if (Array.isArray(cloudCfg.adminCredentials) && cloudCfg.adminCredentials.length > 0) {
+          localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(cloudCfg.adminCredentials));
+        }
+        if (window.TenderCareApp && window.TenderCareApp.applyConfigToDom) {
+          window.TenderCareApp.applyConfigToDom(cloudCfg);
+        }
+      } catch (err) {
+        console.warn("[Realtime] schoolSettings apply note:", err.message);
+      }
+    }, e => console.warn("[Realtime] schoolSettings sync warning:", e.message));
   }
 };
 

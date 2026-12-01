@@ -97,6 +97,15 @@ rules_version = '2';
 //     Permanent deletion tombstones preventing offline ghost resurrections.
 //     Required: id, col, targetId, deletedAt
 //     Immutable on update: id, col, targetId
+//
+// 13. `schoolSettings` (Document ID: `institutionalConfig`)
+//     Singleton institutional system settings & synced admin credential overrides.
+//     Required: schoolName, currentSession, currentTerm, updatedAt
+//     Optional: schoolShortName, acronym, motto, address, contactEmail, websiteUrl,
+//               phone, adminContact, currency, currencySymbol,
+//               bankDetails (map: bankName/name, accountName, accountNumber, tinNumber),
+//               adminCredentials (list <= 10 of {username, password, role, name})
+//     Delete: Permanently blocked
 // ===============================================================
 
 service cloud.firestore {
@@ -620,6 +629,70 @@ service cloud.firestore {
         areImmutableFieldsUnchanged(['id', 'col', 'targetId']);
     }
 
+    // 13. INSTITUTIONAL SCHOOL SETTINGS
+    function isValidBankDetails(bank) {
+      return bank is map &&
+        bank.keys().hasOnly(['bankName', 'name', 'accountName', 'accountNumber', 'tinNumber']) &&
+        (!('bankName' in bank) || (bank.bankName is string && bank.bankName.size() <= 150)) &&
+        (!('name' in bank) || (bank.name is string && bank.name.size() <= 150)) &&
+        (!('accountName' in bank) || (bank.accountName is string && bank.accountName.size() <= 150)) &&
+        (!('accountNumber' in bank) || (bank.accountNumber is string && bank.accountNumber.size() <= 40)) &&
+        (!('tinNumber' in bank) || (bank.tinNumber is string && bank.tinNumber.size() <= 60));
+    }
+
+    function isValidAdminCredEntry(entry) {
+      return entry is map &&
+        entry.keys().hasAll(['username', 'password']) &&
+        entry.keys().hasOnly(['username', 'password', 'role', 'name']) &&
+        entry.username is string && entry.username.size() >= 1 && entry.username.size() <= 50 &&
+        entry.password is string && entry.password.size() >= 1 && entry.password.size() <= 128 &&
+        (!('role' in entry) || (entry.role is string && entry.role.size() <= 80)) &&
+        (!('name' in entry) || (entry.name is string && entry.name.size() <= 120));
+    }
+
+    function isValidAdminCredentialsList(creds) {
+      return creds is list &&
+        creds.size() <= 10 &&
+        (creds.size() < 1 || isValidAdminCredEntry(creds[0])) &&
+        (creds.size() < 2 || isValidAdminCredEntry(creds[1])) &&
+        (creds.size() < 3 || isValidAdminCredEntry(creds[2])) &&
+        (creds.size() < 4 || isValidAdminCredEntry(creds[3])) &&
+        (creds.size() < 5 || isValidAdminCredEntry(creds[4])) &&
+        (creds.size() < 6 || isValidAdminCredEntry(creds[5])) &&
+        (creds.size() < 7 || isValidAdminCredEntry(creds[6])) &&
+        (creds.size() < 8 || isValidAdminCredEntry(creds[7])) &&
+        (creds.size() < 9 || isValidAdminCredEntry(creds[8])) &&
+        (creds.size() < 10 || isValidAdminCredEntry(creds[9]));
+    }
+
+    function isValidSchoolSettings(docId) {
+      let data = request.resource.data;
+      return docId == 'institutionalConfig' &&
+        hasRequiredFields(['schoolName', 'currentSession', 'currentTerm', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'schoolName', 'schoolShortName', 'acronym', 'motto', 'address',
+          'contactEmail', 'websiteUrl', 'phone', 'adminContact',
+          'currentSession', 'currentTerm', 'currency', 'currencySymbol',
+          'bankDetails', 'adminCredentials', 'updatedAt'
+        ]) &&
+        validStringLength('schoolName', 1, 200) &&
+        validOptionalString('schoolShortName', 0, 100) &&
+        validOptionalString('acronym', 0, 20) &&
+        validOptionalString('motto', 0, 250) &&
+        validOptionalString('address', 0, 300) &&
+        validOptionalString('contactEmail', 0, 120) &&
+        validOptionalString('websiteUrl', 0, 250) &&
+        validOptionalString('phone', 0, 50) &&
+        validOptionalString('adminContact', 0, 50) &&
+        validStringLength('currentSession', 1, 30) &&
+        validStringLength('currentTerm', 1, 30) &&
+        validOptionalString('currency', 0, 15) &&
+        validOptionalString('currencySymbol', 0, 15) &&
+        (!('bankDetails' in data) || isValidBankDetails(data.bankDetails)) &&
+        (!('adminCredentials' in data) || isValidAdminCredentialsList(data.adminCredentials)) &&
+        validStringLength('updatedAt', 8, 50);
+    }
+
     // ===============================================================
     // Rules Routing
     // ===============================================================
@@ -719,6 +792,15 @@ service cloud.firestore {
       allow create: if canWriteData() && isValidDeletedRecord(recordId);
       allow update: if canWriteData() && isDeletedRecordUpdateValid(recordId);
       allow delete: if canDeleteData();
+    }
+
+    // 13. INSTITUTIONAL SCHOOL SETTINGS
+    // Singleton institutional configuration & synced admin credentials
+    match /schoolSettings/{docId} {
+      allow read: if canReadData() && docId == 'institutionalConfig';
+      allow create: if canWriteData() && isValidSchoolSettings(docId);
+      allow update: if canWriteData() && isValidSchoolSettings(docId);
+      allow delete: if false; // Protect institutional settings from deletion
     }
 
     // Default Deny

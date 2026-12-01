@@ -142,6 +142,11 @@ const TenderCareApp = (() => {
       }
     });
 
+    // Apply saved institutional branding/config
+    if (window.TenderCareDB && TenderCareDB.getConfig) {
+      applyConfigToDom(TenderCareDB.getConfig());
+    }
+
     // Initialize Active Live Clock Ticker
     _startLiveClock();
 
@@ -182,6 +187,7 @@ const TenderCareApp = (() => {
     else if (tab === "stocks") loadStocksTab();
     else if (tab === "salary") loadSalaryTab();
     else if (tab === "tutorial") loadTutorialTab();
+    else if (tab === "settings") loadSettingsTab();
 
     const sidebar = document.getElementById("sidebar");
     if (sidebar && window.innerWidth < 768) {
@@ -193,7 +199,7 @@ const TenderCareApp = (() => {
     const titles = {
       dashboard: "Dashboard", overview: "Income & Expenditure", learners: "All Learners",
       "class-hub": "Class Hub", clearance: "Clearance", payments: "Payments",
-      expenses: "Expenses", stocks: "Stock Inventory", reports: "Reports", salary: "Staff & Salary", tutorial: "Tutorial & Stakeholders"
+      expenses: "Expenses", stocks: "Stock Inventory", reports: "Reports", salary: "Staff & Salary", tutorial: "Tutorial & Stakeholders", settings: "System Settings"
     };
     const titleEl = document.getElementById("page-title");
     if (titleEl && titles[tab]) titleEl.textContent = titles[tab];
@@ -5597,7 +5603,172 @@ const TenderCareApp = (() => {
     openModal("modal-stakeholders-breakdown");
   }
 
+  // ── INSTITUTIONAL SYSTEM SETTINGS CONTROLLER ─────────────────────────────
+  let currentSettingsSubTab = "profile";
+
+  function applyConfigToDom(cfg) {
+    if (!cfg || typeof cfg !== "object") return;
+    const schoolName = cfg.schoolName || "TENDER CARE SCHOOLS";
+    const shortName = cfg.schoolShortName || schoolName;
+    const acronym = cfg.acronym || "TCS";
+    const session = cfg.currentSession || "2026/2027";
+    const term = cfg.currentTerm || "1st Term";
+
+    document.querySelectorAll(".school-name-text").forEach(el => { el.textContent = schoolName; });
+    document.querySelectorAll(".school-short-name-text").forEach(el => { el.textContent = shortName; });
+    document.querySelectorAll(".school-motto-text").forEach(el => { el.textContent = cfg.motto || "Nurturing Excellence"; });
+    document.querySelectorAll(".school-acronym-text").forEach(el => { el.textContent = acronym; });
+    document.querySelectorAll(".school-address-text").forEach(el => { el.textContent = cfg.address || ""; });
+    document.querySelectorAll(".school-phone-text").forEach(el => { el.textContent = cfg.phone || ""; });
+    document.querySelectorAll(".school-email-text").forEach(el => { el.textContent = cfg.contactEmail || ""; });
+    document.querySelectorAll(".school-session-text").forEach(el => { el.textContent = session; });
+    document.querySelectorAll(".school-term-text").forEach(el => { el.textContent = term; });
+    const sidebarSub = document.querySelector("#sidebar .sidebar-brand p");
+    if (sidebarSub) sidebarSub.textContent = `Admin Portal — ${session}`;
+  }
+
+  function switchSettingsSubTab(subTab) {
+    currentSettingsSubTab = subTab;
+    document.querySelectorAll(".settings-subpanel").forEach(p => p.classList.add("hidden"));
+    const target = document.getElementById("set-panel-" + subTab);
+    if (target) target.classList.remove("hidden");
+
+    const tabs = ["profile", "finance", "security", "database"];
+    tabs.forEach(t => {
+      const btn = document.getElementById("set-subtab-" + t + "-btn");
+      if (btn) btn.className = (t === subTab) ? "btn-primary" : "btn-secondary";
+    });
+  }
+
+  function loadSettingsTab() {
+    const cfg = TenderCareDB.getConfig ? TenderCareDB.getConfig() : {};
+
+    const elName = document.getElementById("set-school-name");
+    const elShort = document.getElementById("set-school-short-name");
+    const elAcronym = document.getElementById("set-school-acronym");
+    const elMotto = document.getElementById("set-school-motto");
+    const elAddress = document.getElementById("set-school-address");
+    const elPhone = document.getElementById("set-school-phone");
+    const elAdminPhone = document.getElementById("set-school-admin-phone");
+    const elEmail = document.getElementById("set-school-email");
+    const elWeb = document.getElementById("set-school-website");
+
+    if (elName) elName.value = cfg.schoolName || "TENDER CARE SCHOOLS";
+    if (elShort) elShort.value = cfg.schoolShortName || "TENDER CARE";
+    if (elAcronym) elAcronym.value = cfg.acronym || "TCS";
+    if (elMotto) elMotto.value = cfg.motto || "Nurturing Excellence";
+    if (elAddress) elAddress.value = cfg.address || "Plot 1-5 Excellence Drive, Tender Care Campus, Ogun State";
+    if (elPhone) elPhone.value = cfg.phone || "0800-000-0000";
+    if (elAdminPhone) elAdminPhone.value = cfg.adminContact || cfg.phone || "0800-000-0000";
+    if (elEmail) elEmail.value = cfg.contactEmail || "admin@tendercareschools.edu.ng";
+    if (elWeb) elWeb.value = cfg.websiteUrl || "https://tendercareschools.edu.ng";
+
+    const elSession = document.getElementById("set-current-session");
+    const elTerm = document.getElementById("set-current-term");
+    const elCurrency = document.getElementById("set-currency-symbol");
+    const elBank = document.getElementById("set-bank-name");
+    const elAccName = document.getElementById("set-account-name");
+    const elAccNum = document.getElementById("set-account-number");
+    const elTin = document.getElementById("set-tin-number");
+
+    if (elSession) elSession.value = cfg.currentSession || "2026/2027";
+    if (elTerm) elTerm.value = cfg.currentTerm || "1st Term";
+    if (elCurrency) elCurrency.value = cfg.currencySymbol || cfg.currency || "₦";
+
+    const bank = cfg.bankDetails || {};
+    if (elBank) elBank.value = bank.bankName || bank.name || "";
+    if (elAccName) elAccName.value = bank.accountName || (cfg.schoolName || "TENDER CARE SCHOOLS") + " - BURSARY";
+    if (elAccNum) elAccNum.value = bank.accountNumber || "";
+    if (elTin) elTin.value = bank.tinNumber || "";
+
+    switchSettingsSubTab(currentSettingsSubTab);
+  }
+
+  function saveSettingsForm() {
+    const schoolName = (document.getElementById("set-school-name")?.value || "").trim();
+    if (!schoolName) {
+      showAlert("School name is required", "error");
+      return;
+    }
+
+    const bankNameVal = (document.getElementById("set-bank-name")?.value || "").trim();
+    const updatedConfig = {
+      schoolName: schoolName,
+      schoolShortName: (document.getElementById("set-school-short-name")?.value || "").trim() || schoolName,
+      acronym: (document.getElementById("set-school-acronym")?.value || "TCS").trim().toUpperCase(),
+      motto: (document.getElementById("set-school-motto")?.value || "").trim(),
+      address: (document.getElementById("set-school-address")?.value || "").trim(),
+      phone: (document.getElementById("set-school-phone")?.value || "").trim(),
+      adminContact: (document.getElementById("set-school-admin-phone")?.value || "").trim(),
+      contactEmail: (document.getElementById("set-school-email")?.value || "").trim(),
+      websiteUrl: (document.getElementById("set-school-website")?.value || "").trim(),
+      currentSession: (document.getElementById("set-current-session")?.value || "2026/2027").trim(),
+      currentTerm: (document.getElementById("set-current-term")?.value || "1st Term").trim(),
+      currency: (document.getElementById("set-currency-symbol")?.value || "₦").trim(),
+      currencySymbol: (document.getElementById("set-currency-symbol")?.value || "₦").trim(),
+      bankDetails: {
+        name: bankNameVal,
+        bankName: bankNameVal,
+        accountName: (document.getElementById("set-account-name")?.value || "").trim(),
+        accountNumber: (document.getElementById("set-account-number")?.value || "").trim(),
+        tinNumber: (document.getElementById("set-tin-number")?.value || "").trim()
+      }
+    };
+
+    if (TenderCareDB.saveConfig) {
+      TenderCareDB.saveConfig(updatedConfig);
+    }
+
+    applyConfigToDom(updatedConfig);
+    showToast("✓ System settings successfully updated and live!", "success");
+  }
+
+  function changeAdminPasswordSubmit() {
+    const oldPass = (document.getElementById("set-old-password")?.value || "").trim();
+    const newPass = (document.getElementById("set-new-password")?.value || "").trim();
+    const confirmPass = (document.getElementById("set-confirm-password")?.value || "").trim();
+
+    if (!oldPass || !newPass) {
+      showAlert("Please enter both current and new password.", "error");
+      return;
+    }
+    if (newPass !== confirmPass) {
+      showAlert("New passwords do not match. Please re-enter.", "error");
+      return;
+    }
+    if (newPass.length < 6) {
+      showAlert("Password must be at least 6 characters long.", "error");
+      return;
+    }
+
+    const res = TenderCareDB.updateAdminPassword ? TenderCareDB.updateAdminPassword(oldPass, newPass) : { success: false, message: "Method not available" };
+    if (res.success) {
+      document.getElementById("set-old-password").value = "";
+      document.getElementById("set-new-password").value = "";
+      document.getElementById("set-confirm-password").value = "";
+      showToast("✓ Administrator password updated successfully!", "success");
+    } else {
+      showAlert(res.message, "error");
+    }
+  }
+
+  function confirmResetDatabase() {
+    showConfirm(
+      "Are you sure you want to completely reset and clear all transactional records?<br><small style='color:#64748b'>All learners, payments, expenses, stock, staff, and tutorial records will be cleared for a fresh start (your school settings and password are preserved).</small>",
+      () => {
+        if (TenderCareDB.resetDatabase) {
+          TenderCareDB.resetDatabase();
+        } else {
+          TenderCareDB.clearAllData();
+        }
+        showToast("✓ Database successfully reset. All records are clean and fresh.", "info", 4000);
+        refreshCurrentTab();
+      }
+    );
+  }
+
   return {
+    openModal,
     exportDatabaseBackup,
     importDatabaseBackup,
     openBulkPaymentImport,
@@ -5737,6 +5908,12 @@ const TenderCareApp = (() => {
     openTutorialProfile,
     openStakeholdersModal,
     calcSalaryNetPay,
+    applyConfigToDom,
+    switchSettingsSubTab,
+    loadSettingsTab,
+    saveSettingsForm,
+    changeAdminPasswordSubmit,
+    confirmResetDatabase,
   };
 })();
 

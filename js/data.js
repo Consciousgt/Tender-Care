@@ -107,14 +107,24 @@ const TUTORIAL_FEE_CATEGORIES = [
 const DEFAULT_DATA = {
   config: {
     schoolName: "TENDER CARE SCHOOLS",
+    schoolShortName: "TENDER CARE",
+    acronym: "TCS",
     motto: "Nurturing Excellence",
     address: "Plot 1-5 Excellence Drive, Tender Care Campus, Ogun State",
     contactEmail: "admin@tendercareschools.edu.ng",
+    websiteUrl: "https://tendercareschools.edu.ng",
     phone: "0800-000-0000",
     adminContact: "0800-000-0000",
     currentSession: "2026/2027",
     currentTerm: "1st Term",
-    currency: "₦"
+    currency: "₦",
+    currencySymbol: "₦",
+    bankDetails: {
+      bankName: "",
+      accountName: "TENDER CARE SCHOOLS",
+      accountNumber: "",
+      tinNumber: ""
+    }
   },
 
   classes: ALL_CLASSES,
@@ -204,6 +214,7 @@ class TenderCareDB {
       if (!data.tutorialStudents) data.tutorialStudents = [];
       if (!data.tutorialPayments) data.tutorialPayments = [];
 
+      let needsSave = false;
       // Auto-migrate legacy "Catering" expense category to "Entertainment"
       if (Array.isArray(data.expenses)) {
         data.expenses.forEach(e => {
@@ -278,12 +289,133 @@ class TenderCareDB {
   }
 
   // ── Config ──────────────────────────────────────────────────────────────
-  static getConfig() { return this.get().config; }
-  static updateConfig(newConfig) {
-    const db = this.get();
-    db.config = { ...db.config, ...newConfig };
-    this.save(db);
+  static getConfig() {
+    const data = this.get();
+    let cachedCfg = {};
+    try {
+      const raw = typeof localStorage !== "undefined" && localStorage.getItem("TENDERCARE_SCHOOL_CONFIG");
+      if (raw) cachedCfg = JSON.parse(raw);
+    } catch (_) {}
+    const liveCfg = (typeof window !== "undefined" && window.TENDERCARE_CONFIG) ? window.TENDERCARE_CONFIG : {};
+    return Object.assign({}, DEFAULT_DATA.config, cachedCfg, data.config || {}, liveCfg);
   }
+  static updateConfig(newConfig) {
+    return this.saveConfig(newConfig);
+  }
+
+  static saveConfig(newConfig) {
+    const db = this.get();
+    db.config = Object.assign({}, DEFAULT_DATA.config, db.config || {}, newConfig);
+    this.save(db);
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(db.config));
+      }
+      if (typeof window !== "undefined") {
+        window.TENDERCARE_CONFIG = Object.assign({}, window.TENDERCARE_CONFIG || {}, db.config);
+        window.dispatchEvent(new CustomEvent("tendercare:configUpdated", { detail: db.config }));
+      }
+    } catch (e) {
+      console.warn("Could not persist TENDERCARE_SCHOOL_CONFIG to storage:", e);
+    }
+    if (typeof window !== "undefined" && window.TenderCareFirebase && window.TenderCareFirebase.saveSchoolConfig) {
+      try {
+        window.TenderCareFirebase.saveSchoolConfig(db.config);
+      } catch (_) {}
+    }
+    return true;
+  }
+
+  static resetDatabase() {
+    const prevConfig = this.getConfig();
+    this._cache = null;
+    const clean = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    clean.config = Object.assign({}, clean.config, prevConfig || {});
+    clean.auditLogs = [{
+      id: "LOG-RESET-" + Date.now(),
+      timestamp: Date.now(),
+      date: new Date().toLocaleString("en-GB"),
+      action: "DATABASE_RESET",
+      user: (typeof sessionStorage !== "undefined" && sessionStorage.getItem("tendercare_admin_username")) || "Administrator",
+      details: "Database reset cleanly via System Settings. School configuration preserved."
+    }];
+    this.save(clean);
+    return clean;
+  }
+
+  static addAuditLog(entry) {
+    const db = this.get();
+    if (!db.auditLogs) db.auditLogs = [];
+    const log = this._buildLog(entry.action || "SYSTEM_EVENT", entry.details || "");
+    if (entry.performedBy) log.user = entry.performedBy;
+    db.auditLogs.unshift(log);
+    this.save(db);
+    return log;
+  }
+
+  static updateAdminPassword(oldPassword, newPassword) {
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, message: "New password must be at least 6 characters." };
+    }
+    let creds = null;
+    if (typeof window !== "undefined" && typeof window.getActiveAdminCredentials === "function") {
+      creds = JSON.parse(JSON.stringify(window.getActiveAdminCredentials()));
+    } else {
+      try {
+        const savedCredsRaw = localStorage.getItem("TENDERCARE_ADMIN_CREDS");
+        if (savedCredsRaw) creds = JSON.parse(savedCredsRaw);
+      } catch (_) {}
+    }
+    if (!creds || !Array.isArray(creds) || creds.length === 0) {
+      creds = [
+        { username: "admin", password: "tendercare2026", role: "Super Administrator", name: "Principal Administrator" },
+        { username: "bursar", password: "bursar123", role: "Chief Bursary Officer", name: "School Bursar" },
+        { username: "records", password: "recordpass", role: "Records Officer", name: "Academic Secretary" }
+      ];
+    }
+
+    const oldPassClean = String(oldPassword || "").trim();
+    const newPassClean = String(newPassword || "").trim();
+    const adminAccount = creds.find(c => String(c.username || "").toLowerCase() === "admin");
+
+    if (!adminAccount || adminAccount.password !== oldPassClean) {
+      return { success: false, message: "Current password does not match administrative records." };
+    }
+
+    adminAccount.password = newPassClean;
+
+    try {
+      localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(creds));
+      const data = this.get();
+      if (data) {
+        if (!data.config) data.config = {};
+        data.config.adminCredentials = creds;
+        this.save(data);
+      }
+      try {
+        const cfgRaw = localStorage.getItem("TENDERCARE_SCHOOL_CONFIG");
+        const cfg = cfgRaw ? JSON.parse(cfgRaw) : {};
+        cfg.adminCredentials = creds;
+        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cfg));
+      } catch (_) {}
+      if (typeof window !== "undefined" && window.TENDERCARE_CONFIG) {
+        window.TENDERCARE_CONFIG.adminCredentials = creds;
+      }
+    } catch (e) {
+      console.warn("Could not save admin credentials:", e);
+    }
+
+    try {
+      this.addAuditLog({
+        action: "UPDATE_PASSWORD",
+        performedBy: "Root Administrator",
+        details: "Administrator password updated successfully via System Settings"
+      });
+    } catch (_) {}
+
+    return { success: true, message: "Admin password successfully updated." };
+  }
+
 
   // ── Classes & Sections ──────────────────────────────────────────────────
   static getClasses() { return ALL_CLASSES; }
