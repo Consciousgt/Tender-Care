@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TENDER CARE SCHOOLS - Premier Private Education | Nurturing Excellence</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22%230284c7%22><text y=%2226%22 font-size=%2228%22>🏛️</text></svg>">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sky: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col justify-between">
+  <!-- Top Global BursarIQ Announcement Bar -->
+  <div id="bursariq-top-banner" class="bg-gradient-to-r from-slate-950 via-[#0b2b48] to-slate-950 text-white text-xs py-2 px-4 border-b border-sky-950/60 shadow-inner">
+    <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Certified System
+        </span>
+        <span class="font-medium text-slate-200 text-[11px] sm:text-xs">
+          Powered by <strong class="text-white font-bold">BursarIQ</strong> &bull; <span class="italic text-emerald-300">Every naira accounted for.</span>
+        </span>
+      </div>
+      <div class="hidden sm:flex items-center space-x-4 text-[11px] text-slate-300">
+        <span class="flex items-center"><i class="fas fa-shield-halved text-emerald-400 mr-1.5"></i> 256-Bit Financial Encryption</span>
+        <span class="text-slate-600">&bull;</span>
+        <span class="flex items-center"><i class="fas fa-check-double text-sky-400 mr-1.5"></i> Audited Bursary Operations</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-sky-800 via-sky-700 to-sky-900 text-white text-xs py-2 px-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-semibold bg-sky-500 text-white shadow-sm">
+          CAMPUS PORTAL
+        </span>
+        <span class="text-sky-100 hidden sm:inline">Plot 1-5 Excellence Drive, Tender Care Campus, Ogun State</span>
+      </div>
+      <div class="flex items-center space-x-4 text-sky-200">
+        <span><i class="fas fa-phone-alt mr-1"></i> 0800-000-0000</span>
+        <span class="hidden md:inline"><i class="fas fa-envelope mr-1"></i> admissions@tendercareschools.edu.ng</span>
+        <span class="text-white font-medium bg-sky-600/60 px-2.5 py-0.5 rounded text-[11px]">Academic Session: 2026/2027</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navigation (Public Landing Page - NO ADMIN PORTAL BUTTONS) -->
+  <header class="bg-white/95 backdrop-blur border-b border-sky-100 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform duration-300">
+          <i class="fas fa-graduation-cap text-2xl"></i>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-black text-sky-900 tracking-tight flex items-center">
+            TENDER CARE <span class="text-sky-500 ml-1">SCHOOLS</span>
+          </div>
+          <div class="text-[11px] tracking-wider font-semibold text-slate-400 uppercase -mt-1">
+            Nurturing Excellence
+          </div>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+        <a href="#about" class="hover:text-sky-600 transition">About School</a>
+        <a href="#academics" class="hover:text-sky-600 transition">Academics</a>
+        <a href="#campus" class="hover:text-sky-600 transition">Campus Facilities</a>
+        <a href="#curriculum" class="hover:text-sky-600 transition">Curriculum</a>
+        <a href="#contact" class="hover:text-sky-600 transition">Contact & Enquiries</a>
+      </nav>
+
+      <!-- Public Admission Enquiries Action -->
+      <div class="flex items-center space-x-3">
+        <a href="#contact" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 shadow-md shadow-sky-600/30 hover:shadow-lg transition duration-200">
+          <i class="fas fa-paper-plane mr-2 text-xs"></i> 2026/2027 Admissions
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Massive Nigerian Secondary School Campus Building -->
+  <section class="relative min-h-[640px] flex items-center bg-slate-900 overflow-hidden">
+    <!-- Background Image with Overlay -->
+    <div class="absolute inset-0 z-0">
+      <img 
+        src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80" 
+        alt="Tender Care Schools Massive Academic Campus" 
+        class="w-full h-full object-cover object-center filter brightness-50 scale-105 transform hover:scale-100 transition-transform duration-1000"
+      >
+      <div class="absolute inset-0 bg-gradient-to-r from-sky-950/95 via-sky-900/80 to-slate-900/85"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-20"></div>
+    </div>
+
+    <!-- Content Hero Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-white">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Hero Text -->
+        <div class="lg:col-span-8 space-y-6">
+          
+            <div id="hero-bursariq-trust-tag" class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-emerald-400/30 text-white text-xs font-semibold backdrop-blur-md shadow-lg mb-3">
+              <img src="assets/images/bursariq-logo.png" alt="BursarIQ" class="h-4 w-auto bg-white px-1.5 py-0.5 rounded">
+              <span class="text-emerald-300 font-bold">BursarIQ Certified</span>
+              <span class="text-slate-400">&bull;</span>
+              <span class="text-slate-300 italic">"Every naira accounted for."</span>
+            </div>
+            <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+            <span>Welcome to Tender Care Schools • 2026/2027 Academic Year</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+            Nurturing Tomorrow's Leaders Through <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-sky-100">Global Standards</span> & Character.
+          </h1>
+
+          <p class="text-slate-200 text-base sm:text-lg max-w-2xl font-light leading-relaxed">
+            Situated on a sprawling, purpose-built campus, <strong>Tender Care Schools</strong> delivers holistic education, blending the Nigerian National Curriculum with international standards to develop academic giants and grounded leaders.
+          </p>
+
+          <!-- Quick Metrics Bar -->
+          <div class="grid grid-cols-3 gap-6 pt-4 border-t border-sky-700/40 max-w-lg">
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-sky-300">100%</div>
+              <div class="text-xs text-sky-100 font-medium">WAEC/NECO Distinction</div>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-white">15:1</div>
+              <div class="text-xs text-sky-100 font-medium">Learner-Teacher Ratio</div>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-sky-300">2026/2027</div>
+              <div class="text-xs text-sky-100 font-medium">Current Session</div>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-wrap gap-4 pt-2">
+            <a href="#about" class="px-7 py-3.5 rounded-xl font-bold text-slate-900 bg-sky-300 hover:bg-sky-200 shadow-lg shadow-sky-500/20 transform hover:-translate-y-0.5 transition duration-200 flex items-center">
+              <i class="fas fa-compass mr-2 text-sky-900"></i> Explore School Profile
+            </a>
+            <a href="#campus" class="px-7 py-3.5 rounded-xl font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-sm transition duration-200 flex items-center">
+              <i class="fas fa-images mr-2"></i> View Campus Life
+            </a>
+          </div>
+        </div>
+
+        <!-- Campus Highlights Card -->
+        <div class="lg:col-span-4">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6 text-white">
+            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+              <div>
+                <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Admissions Desk</span>
+                <h3 class="text-xl font-bold">2026/2027 Enrollment</h3>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-sky-500/30 flex items-center justify-center text-sky-300">
+                <i class="fas fa-award text-lg"></i>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Applications are now open for prospective learners entering Junior Secondary (JSS 1 - 3) and Senior Secondary (SSS 1 - 3 Science, Art, and Commercial tracks).
+            </p>
+
+            <div class="space-y-3">
+              <div class="flex items-center space-x-3 text-xs text-sky-100 bg-sky-900/40 p-3 rounded-xl border border-sky-400/20">
+                <i class="fas fa-check-circle text-sky-400 text-sm"></i>
+                <span>World-class STEM, Robotics & Coding Labs</span>
+              </div>
+              <div class="flex items-center space-x-3 text-xs text-sky-100 bg-sky-900/40 p-3 rounded-xl border border-sky-400/20">
+                <i class="fas fa-check-circle text-sky-400 text-sm"></i>
+                <span>Olympic-size athletic grounds & house sports</span>
+              </div>
+              <div class="flex items-center space-x-3 text-xs text-sky-100 bg-sky-900/40 p-3 rounded-xl border border-sky-400/20">
+                <i class="fas fa-check-circle text-sky-400 text-sm"></i>
+                <span>Conducive boarding & air-conditioned day facilities</span>
+              </div>
+            </div>
+
+            <a href="#contact" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 text-slate-900 font-bold text-sm flex items-center justify-center transition shadow-lg shadow-sky-500/30">
+              Enquire for Admission <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- School Core Pillars -->
+  <section id="about" class="py-16 bg-white border-b border-sky-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+          Our Educational Philosophy
+        </span>
+        <h2 class="text-3xl font-bold text-slate-900 mt-3">
+          Why Discerning Parents Choose Tender Care Schools
+        </h2>
+        <p class="text-slate-500 text-sm mt-2">
+          Ranked among Nigeria's leading private secondary schools with an ultra-modern campus, digital laboratories, and an accountable academic environment.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Pillar 1 -->
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 transition group">
+          <div class="w-14 h-14 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition duration-300">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Academic Excellence</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">
+            Our curriculum bridges Nigerian NECO/WAEC syllabus with Cambridge checkpoint standards, equipping students for top national and Ivy League international universities.
+          </p>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 transition group">
+          <div class="w-14 h-14 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition duration-300">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Character & Moral Discipline</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">
+            We cultivate sound integrity, empathy, and leadership ethics through mentorship, community service projects, and structured leadership societies.
+          </p>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-500/10 transition group">
+          <div class="w-14 h-14 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition duration-300">
+            <i class="fas fa-microchip"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Innovation & Technological Edge</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">
+            Every learner engages with hands-on coding, robotics, and interactive science experiments supported by ultra-modern cloud digital infrastructure.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Campus Visual Gallery - Dope Nigerian Private School Facilities -->
+  <section id="campus" class="py-16 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-600 bg-sky-100 px-3 py-1 rounded-full">
+          Campus Life & Infrastructure
+        </span>
+        <h2 class="text-3xl font-bold text-slate-900 mt-2">
+          Inside Tender Care Schools Campus
+        </h2>
+        <p class="text-slate-500 text-sm mt-1">
+          State-of-the-art facilities designed to foster academic excellence, sportsmanship, and creativity.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Photo 1: Massive College Administrative Complex -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=800&q=80" 
+            alt="Tender Care Schools Main Building" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">Central Block</span>
+            <h4 class="text-base font-bold">Administrative & Bursary Complex</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Houses the principal's office, bursary unit, council chambers, and centralized digital records center.</p>
+          </div>
+        </div>
+
+        <!-- Photo 2: Ultra-Modern Science Laboratory -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80" 
+            alt="Advanced Science Laboratory" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">STEM Innovation</span>
+            <h4 class="text-base font-bold">Ultra-Modern Science & Robotics Lab</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Equipped for Physics, Chemistry, Biology, and Robotics practicals adhering to WAEC & Cambridge criteria.</p>
+          </div>
+        </div>
+
+        <!-- Photo 3: Digital E-Library -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80" 
+            alt="E-Library & Study Resource Center" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">Resource Center</span>
+            <h4 class="text-base font-bold">Herbert Macaulay Memorial E-Library</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Over 25,000 digital journals, approved textbook catalogues, and quiet multimedia cubicles for senior students.</p>
+          </div>
+        </div>
+
+        <!-- Photo 4: Smart Classroom & Interactive Learning -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" 
+            alt="Smart Classrooms" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">Academic Classrooms</span>
+            <h4 class="text-base font-bold">Climate-Controlled Smart Classrooms</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Air-conditioned classrooms equipped with interactive smart screens for JSS 1 through SSS 3 cohorts.</p>
+          </div>
+        </div>
+
+        <!-- Photo 5: Sports Complex & Athletic Fields -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80" 
+            alt="Olympic Standard Sports Complex" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">Sports & Recreation</span>
+            <h4 class="text-base font-bold">Inter-House Athletic Complex & Pitch</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Standard synthetic football turf, basketball courts, and athletics running tracks for House sports competitions.</p>
+          </div>
+        </div>
+
+        <!-- Photo 6: Assembly & Auditorium -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md bg-white border border-sky-100 h-72">
+          <img 
+            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80" 
+            alt="Multipurpose Hall & Auditorium" 
+            class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent flex flex-col justify-end p-5 text-white">
+            <span class="text-xs font-semibold text-sky-300">Assembly & Arts</span>
+            <h4 class="text-base font-bold">1,500-Seater Grand Multi-Purpose Hall</h4>
+            <p class="text-xs text-slate-200 mt-1 line-clamp-2">Venue for valedictory services, PTA summits, science exhibitions, and speech & prize-giving ceremonies.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Academic Classes Section -->
+  <section id="academics" class="py-16 bg-white border-t border-sky-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+          Academic Structure
+        </span>
+        <h2 class="text-3xl font-bold text-slate-900 mt-3">
+          Secondary School Cohorts (2026/2027)
+        </h2>
+        <p class="text-slate-500 text-sm mt-2">
+          Structured pathways preparing each student from foundational junior secondary learning to specialized senior departmental majors.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Primary School Section -->
+        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">
+              PRI
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Primary & Early Years</h3>
+              <p class="text-xs text-slate-500">Day Care, Creche, Nursery & Primary 1-6</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            Montessori early childhood foundation nurturing cognitive motor skills, phonics, numeracy, creative discovery, and moral discipline.
+          </p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="badge badge-sky" style="background:#d1fae5;color:#065f46">DayCare &amp; Creche</span>
+            <span class="badge badge-sky" style="background:#d1fae5;color:#065f46">Nursery 1 &amp; 2</span>
+            <span class="badge badge-sky" style="background:#d1fae5;color:#065f46">Primary 1 to 6</span>
+          </div>
+        </div>
+
+        <!-- Junior Secondary School -->
+        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold">
+              JSS
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Junior College (JSS 1 - 3)</h3>
+              <p class="text-xs text-slate-500">Basic Education & BECE Examination</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            Balanced immersion across Mathematics, English, Basic Science & Technology, French, Cultural & Creative Arts, Civic Education, and ICT.
+          </p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="badge badge-sky">JSS 1A &amp; 1B</span>
+            <span class="badge badge-sky">JSS 2A &amp; 2B</span>
+            <span class="badge badge-sky">JSS 3A &amp; 3B</span>
+          </div>
+        </div>
+
+        <!-- Senior Secondary School -->
+        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-700 text-white flex items-center justify-center font-bold">
+              SSS
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Senior College (SSS 1 - 3)</h3>
+              <p class="text-xs text-slate-500">WAEC, NECO & Intensive SS3 Preparation</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            Departmental majors (Science, Arts, Commercial) with specialized SS3 WAEC/NECO coaching, camping, and morning & afternoon lessons.
+          </p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="badge badge-sky" style="background:#ede9fe;color:#5b21b6">SSS Science</span>
+            <span class="badge badge-sky" style="background:#ede9fe;color:#5b21b6">SSS Arts</span>
+            <span class="badge badge-sky" style="background:#ede9fe;color:#5b21b6">SSS Commercial</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Admission Form -->
+  <section id="contact" class="py-16 bg-slate-100 border-t border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl p-8 border border-sky-100 shadow-xl">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+            Admissions & Inquiries
+          </span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-2">Connect with Tender Care Schools</h2>
+          <p class="text-xs text-slate-500 mt-1">Schedule a physical campus tour or request admission guidelines for the 2026/2027 academic session.</p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); alert('Thank you! Your enquiry for Tender Care Schools 2026/2027 admissions has been received. Our Admissions Officer will contact you within 24 hours.'); this.reset();" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Full Name *</label>
+              <input type="text" required placeholder="e.g. Chief & Mrs. Adeleke" class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-200 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number (WhatsApp active) *</label>
+              <input type="tel" required placeholder="e.g. 0800-000-0000" class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-200 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+              <input type="email" required placeholder="parent@example.com" class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-200 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Prospective Class of Entry (2026/2027)</label>
+              <select class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                <optgroup label="Primary &amp; Early Years">
+                  <option value="Creche/DayCare">Creche / Day Care</option>
+                  <option value="Nursery">Nursery (1 or 2)</option>
+                  <option value="Primary">Primary (1 - 6)</option>
+                </optgroup>
+                <optgroup label="Junior College">
+                  <option value="JSS 1">JSS 1 (Junior Secondary Year 1)</option>
+                  <option value="JSS 2">JSS 2 (Transfer)</option>
+                  <option value="JSS 3">JSS 3 (Transfer)</option>
+                </optgroup>
+                <optgroup label="Senior College">
+                  <option value="SSS 1 Science">SSS 1 Science</option>
+                  <option value="SSS 1 Art">SSS 1 Arts &amp; Humanities</option>
+                  <option value="SSS 1 Commercial">SSS 1 Commercial</option>
+                  <option value="SSS 2">SSS 2 (Transfer)</option>
+                  <option value="SSS 3">SSS 3 (WAEC/NECO Final Year)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Enquiry Note or Schedule Tour Request</label>
+            <textarea rows="3" placeholder="Tell us about your ward or preferred campus tour date..." class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-200 focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 text-white font-bold text-sm shadow-md shadow-sky-600/30 transition">
+            Submit Admission Enquiry
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <!-- Brand -->
+        <div class="space-y-3">
+          <div class="flex items-center space-x-2 text-white font-bold text-lg">
+            <i class="fas fa-graduation-cap text-sky-400"></i>
+            <span>TENDER CARE SCHOOLS</span>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Leading Nigerian private school dedicated to intellectual brilliance, sound moral ethics, and 21st-century educational innovation.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-white font-semibold text-sm mb-3">Quick Navigation</h4>
+          <ul class="space-y-2">
+            <li><a href="#about" class="hover:text-sky-400 transition">About Tender Care</a></li>
+            <li><a href="#academics" class="hover:text-sky-400 transition">Academic Programs</a></li>
+            <li><a href="#campus" class="hover:text-sky-400 transition">Campus Facilities</a></li>
+            <li><a href="#contact" class="hover:text-sky-400 transition">Admission Enquiries</a></li>
+          </ul>
+        </div>
+
+        <!-- Academics -->
+        <div>
+          <h4 class="text-white font-semibold text-sm mb-3">Academic Classes (2026/2027)</h4>
+          <ul class="space-y-1.5 text-[11px]">
+            <li>JSS 1A, JSS 1B (Junior Secondary)</li>
+            <li>JSS 2A, JSS 2B</li>
+            <li>JSS 3A, JSS 3B</li>
+            <li>SSS 1, 2, 3 (Science Division)</li>
+            <li>SSS 1, 2, 3 (Arts & Humanities)</li>
+            <li>SSS 1, 2, 3 (Commercial Department)</li>
+          </ul>
+        </div>
+
+        <!-- Contact info -->
+        <div>
+          <h4 class="text-white font-semibold text-sm mb-3">Campus Contact</h4>
+          <p class="mb-1"><i class="fas fa-map-marker-alt text-sky-400 mr-1.5"></i> Plot 1-5 Excellence Drive, Tender Care Campus, Ogun State</p>
+          <p class="mb-1"><i class="fas fa-phone text-sky-400 mr-1.5"></i> 0800-000-0000</p>
+          <p><i class="fas fa-envelope text-sky-400 mr-1.5"></i> admissions@tendercareschools.edu.ng</p>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-slate-500">
+        
+        <!-- BursarIQ Certified Institutional Partner Banner -->
+        <div id="footer-bursariq-brand-box" class="w-full mb-8 p-6 rounded-2xl bg-gradient-to-r from-slate-950 via-[#0b2b48] to-slate-950 border border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="flex items-center space-x-4">
+            <div class="bg-white p-2.5 rounded-xl shadow-md border border-slate-200 flex-shrink-0">
+              <img src="assets/images/bursariq-logo.png" alt="Powered by BursarIQ - Every naira accounted for." class="h-8 w-auto object-contain">
+            </div>
+            <div>
+              <div class="text-white text-sm font-bold flex items-center gap-2">
+                <span>Official School Management &amp; Accounting Information Operating System</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CERTIFIED</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Zero-loss financial accounting, arrears-first bursary recovery, and automated parent reconciliation.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4 text-xs text-slate-300 flex-shrink-0">
+            <div class="text-right">
+              <div class="font-bold text-white">Institutional Enterprise v2.9</div>
+              <div class="text-emerald-400 font-semibold italic">&ldquo;Every naira accounted for.&rdquo;</div>
+            </div>
+            <a href="admin/index.html" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition">
+              Staff Portal <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>&copy; 2026/2027 Tender Care Schools. All Rights Reserved. Nurturing Excellence.</div>
+  
+        <div class="mt-2 sm:mt-0 space-x-4">
+          <a href="#about" class="hover:text-sky-400">Privacy Policy</a>
+          <a href="#about" class="hover:text-sky-400">Terms of Enrollment</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
