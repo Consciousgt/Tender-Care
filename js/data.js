@@ -882,6 +882,9 @@ class TenderCareDB {
     if (idx === -1) return null;
     const prev = db.students[idx];
     db.students[idx] = { ...prev, ...fields };
+    if (!db.students[idx].gender) {
+      delete db.students[idx].gender;
+    }
     if (fields.currentClass) {
       db.students[idx].section = getSectionByClass(fields.currentClass)?.id || prev.section;
     }

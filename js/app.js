@@ -1913,7 +1913,7 @@ const TenderCareApp = (() => {
     _setText("profile-reg",     student.regNo);
     _setText("profile-class",   student.currentClass);
     _setText("profile-section", section?.name || "—");
-    _setText("profile-gender",  student.gender);
+    _setText("profile-gender",  student.gender || "—");
     _setText("profile-dob",     student.dob || "—");
     _setText("profile-parent",  student.parentName || "—");
     _setText("profile-phone",   student.parentPhone || "—");
@@ -3326,7 +3326,7 @@ const TenderCareApp = (() => {
     form.querySelector('#edit-s-id').value = s.id;
     form.querySelector('#edit-s-firstname').value = s.firstName;
     form.querySelector('#edit-s-lastname').value = s.lastName;
-    form.querySelector('#edit-s-gender').value = s.gender;
+    form.querySelector('#edit-s-gender').value = s.gender || '';
     form.querySelector('#edit-s-dob').value = s.dob || '';
     form.querySelector('#edit-s-parent-name').value = s.parentName || '';
     form.querySelector('#edit-s-parent-phone').value = s.parentPhone || '';
@@ -3374,7 +3374,7 @@ const TenderCareApp = (() => {
     const fields = {
       firstName:   form.querySelector('#edit-s-firstname').value.trim(),
       lastName:    form.querySelector('#edit-s-lastname').value.trim(),
-      gender:      form.querySelector('#edit-s-gender').value,
+      gender:      form.querySelector('#edit-s-gender').value || null,
       dob:         form.querySelector('#edit-s-dob').value,
       currentClass:form.querySelector('#edit-s-class').value,
       parentName:  form.querySelector('#edit-s-parent-name').value.trim(),
