@@ -27,7 +27,7 @@ Integrated Google Firebase SDK v13 with Firestore & Analytics in `js/firebase-co
 
 ### 3. 🏫 3-Section School Structure & Automated Class Records
 Classes are organized into **3 distinct sections**:
-1. **Primary School:** Day Care, Creche, Kindergarten, Nursery 1, Nursery 2, Primary 1, Primary 2, Primary 3, Primary 4, Primary 5, Primary 6
+1. **Primary School:** Day Care, Creche, KG 1A, KG 1B, KG 2A, KG 2B, Nursery 1A, Nursery 1B, Nursery 2A, Nursery 2B, Primary 1A, Primary 1B, Primary 2A, Primary 2B, Primary 3A, Primary 3B, Primary 4A, Primary 4B, Primary 5A, Primary 5B, Primary 6A, Primary 6B
 2. **Junior College:** JSS 1A, JSS 1B, JSS 2A, JSS 2B, JSS 3A, JSS 3B
 3. **Senior College:** SSS 1 Science/Art/Commercial, SSS 2 Science/Art/Commercial, SSS 3 Science/Art/Commercial
 

@@ -17,10 +17,17 @@ const SCHOOL_SECTIONS = {
     icon: "fas fa-child",
     color: "emerald",
     classes: [
-      "Day Care", "Creche", "Kindergarten",
-      "Nursery 1", "Nursery 2",
-      "Primary 1", "Primary 2", "Primary 3",
-      "Primary 4", "Primary 5", "Primary 6"
+      "Day Care", "Creche",
+      "KG 1A", "KG 1B",
+      "KG 2A", "KG 2B",
+      "Nursery 1A", "Nursery 1B",
+      "Nursery 2A", "Nursery 2B",
+      "Primary 1A", "Primary 1B",
+      "Primary 2A", "Primary 2B",
+      "Primary 3A", "Primary 3B",
+      "Primary 4A", "Primary 4B",
+      "Primary 5A", "Primary 5B",
+      "Primary 6A", "Primary 6B"
     ]
   },
   junior: {
