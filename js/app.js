@@ -3361,8 +3361,52 @@ const TenderCareApp = (() => {
       bindCurrencyInput(nextFeeInput);
     }
     form.querySelector('#edit-s-arrears').value = formatAmount(openingArrears || 0, true);
+
+    const paidSoFar = TenderCareDB.getStudentTuitionPaid ? TenderCareDB.getStudentTuitionPaid(studentId) : 0;
+    const paidInput = form.querySelector('#edit-s-paid-so-far');
+    if (paidInput) {
+      paidInput.value = formatAmount(paidSoFar, true);
+      bindCurrencyInput(paidInput);
+    }
+    const payDateInput = form.querySelector('#edit-s-payment-date');
+    if (payDateInput) {
+      payDateInput.value = new Date().toISOString().split('T')[0];
+    }
+
     bindCurrencyInput(form.querySelector('#edit-s-term-fee'));
     bindCurrencyInput(form.querySelector('#edit-s-arrears'));
+
+    const updatePreview = () => {
+      const previewEl = form.querySelector('#edit-s-balance-preview');
+      if (!previewEl) return;
+      const tf = parseAmount(form.querySelector('#edit-s-term-fee')?.value);
+      const arr = parseAmount(form.querySelector('#edit-s-arrears')?.value);
+      const paid = parseAmount(form.querySelector('#edit-s-paid-so-far')?.value);
+      const arrCleared = Math.min(arr, paid);
+      const arrRem = Math.max(0, Math.round((arr - arrCleared) * 100) / 100);
+      const tfApplied = Math.max(0, Math.round((paid - arrCleared) * 100) / 100);
+      const tfRem = Math.max(0, Math.round((tf - tfApplied) * 100) / 100);
+      const totalOut = Math.round((arrRem + tfRem) * 100) / 100;
+      const delta = Math.round((paid - paidSoFar) * 100) / 100;
+      const deltaNote = Math.abs(delta) > 0.005
+        ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-weight:700;color:${delta > 0 ? '#059669' : '#dc2626'}">
+             ${delta > 0 ? `+₦${formatAmount(delta, true)} will be logged to Revenue &amp; Payments Ledger` : `-₦${formatAmount(Math.abs(delta), true)} will be deducted from recorded Tuition Payments`}
+           </div>`
+        : '';
+      previewEl.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+          <div><span style="color:#64748b;display:block;font-size:10.5px">Arrears Remaining</span><strong style="color:${arrRem > 0 ? '#b45309' : '#15803d'}">₦${formatAmount(arrRem, true)}</strong></div>
+          <div><span style="color:#64748b;display:block;font-size:10.5px">Term Fee Remaining</span><strong style="color:${tfRem > 0 ? '#b91c1c' : '#15803d'}">₦${formatAmount(tfRem, true)}</strong></div>
+          <div><span style="color:#64748b;display:block;font-size:10.5px">Total Outstanding</span><strong style="color:${totalOut > 0 ? '#6d28d9' : '#15803d'}">₦${formatAmount(totalOut, true)}</strong></div>
+        </div>${deltaNote}`;
+    };
+
+    ['#edit-s-term-fee', '#edit-s-arrears', '#edit-s-paid-so-far'].forEach(sel => {
+      const el = form.querySelector(sel);
+      if (el) el.oninput = updatePreview;
+    });
+    updatePreview();
+
     openModal('modal-edit-student');
   }
 
@@ -3371,6 +3415,12 @@ const TenderCareApp = (() => {
     const form = e.target;
     const id = form.querySelector('#edit-s-id').value;
     const newOpeningArrears = parseAmount(form.querySelector('#edit-s-arrears').value);
+    const newPaidSoFar = form.querySelector('#edit-s-paid-so-far')
+      ? parseAmount(form.querySelector('#edit-s-paid-so-far').value)
+      : null;
+    const payDate = form.querySelector('#edit-s-payment-date')?.value || new Date().toISOString().split('T')[0];
+    const payMethod = form.querySelector('#edit-s-payment-method')?.value || 'Cash';
+
     const fields = {
       firstName:   form.querySelector('#edit-s-firstname').value.trim(),
       lastName:    form.querySelector('#edit-s-lastname').value.trim(),
@@ -3391,12 +3441,29 @@ const TenderCareApp = (() => {
       return showAlert('First name, last name, and class are required.');
     }
     TenderCareDB.updateStudent(id, fields);
+
+    let payMsg = '';
+    if (newPaidSoFar !== null && TenderCareDB.reconcileStudentTuitionPaid) {
+      const res = TenderCareDB.reconcileStudentTuitionPaid(id, newPaidSoFar, {
+        date: payDate,
+        paymentMethod: payMethod
+      });
+      if (res && res.changed) {
+        payMsg = res.delta > 0
+          ? ` | +₦${formatAmount(res.delta, true)} added to Revenue`
+          : ` | -₦${formatAmount(Math.abs(res.delta), true)} adjusted in Revenue`;
+      }
+    }
+
     closeModal('modal-edit-student');
     loadLearnersTab();
     loadDashboard();
     loadOverviewTab();
     loadClassHub();
-    showToast(`✓ Profile updated for ${fields.firstName} ${fields.lastName}`, 'success');
+    loadPaymentsTab();
+    loadClearanceTab();
+    loadReportsTab();
+    showToast(`✓ Profile updated for ${fields.firstName} ${fields.lastName}${payMsg}`, 'success');
   }
 
   // ── EDIT PAYMENT MODAL ─────────────────────────────────────────────────

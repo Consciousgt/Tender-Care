@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tender Care">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20192%20192%22><rect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230284c7%22/><text y=%22126%22 x=%2296%22 text-anchor=%22middle%22 font-size=%2286%22 font-family=%22sans-serif%22 font-weight=%22800%22 fill=%22white%22>TC</text></svg>">
   <title>TENDER CARE SCHOOLS - Premier Private Education | Nurturing Excellence</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22%230284c7%22><text y=%2226%22 font-size=%2228%22>🏛️</text></svg>">
   
@@ -77,37 +84,49 @@
 
   <!-- Header / Navigation (Public Landing Page - NO ADMIN PORTAL BUTTONS) -->
   <header class="bg-white/95 backdrop-blur border-b border-sky-100 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
-      <a href="index.html" class="flex items-center space-x-3 group">
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform duration-300">
-          <i class="fas fa-graduation-cap text-2xl"></i>
+      <a href="index.html" class="flex items-center space-x-2.5 sm:space-x-3 group min-w-0">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform duration-300">
+          <i class="fas fa-graduation-cap text-xl sm:text-2xl"></i>
         </div>
-        <div>
-          <div class="text-xl sm:text-2xl font-black text-sky-900 tracking-tight flex items-center">
+        <div class="min-w-0">
+          <div class="text-base sm:text-xl lg:text-2xl font-black text-sky-900 tracking-tight flex items-center truncate">
             TENDER CARE <span class="text-sky-500 ml-1">SCHOOLS</span>
           </div>
-          <div class="text-[11px] tracking-wider font-semibold text-slate-400 uppercase -mt-1">
+          <div class="text-[10px] sm:text-[11px] tracking-wider font-semibold text-slate-400 uppercase -mt-0.5 sm:-mt-1">
             Nurturing Excellence
           </div>
         </div>
       </a>
 
-      <!-- Navigation Links -->
-      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
-        <a href="#about" class="hover:text-sky-600 transition">About School</a>
-        <a href="#academics" class="hover:text-sky-600 transition">Academics</a>
-        <a href="#campus" class="hover:text-sky-600 transition">Campus Facilities</a>
-        <a href="#curriculum" class="hover:text-sky-600 transition">Curriculum</a>
-        <a href="#contact" class="hover:text-sky-600 transition">Contact & Enquiries</a>
+      <!-- Navigation Links (Desktop) -->
+      <nav class="hidden lg:flex items-center space-x-6 xl:space-x-8 text-sm font-medium text-slate-600">
+        <a href="#about" class="hover:text-sky-600 transition whitespace-nowrap">About School</a>
+        <a href="#academics" class="hover:text-sky-600 transition whitespace-nowrap">Academics</a>
+        <a href="#campus" class="hover:text-sky-600 transition whitespace-nowrap">Campus Facilities</a>
+        <a href="#curriculum" class="hover:text-sky-600 transition whitespace-nowrap">Curriculum</a>
+        <a href="#contact" class="hover:text-sky-600 transition whitespace-nowrap">Contact & Enquiries</a>
       </nav>
 
-      <!-- Public Admission Enquiries Action -->
-      <div class="flex items-center space-x-3">
-        <a href="#contact" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 shadow-md shadow-sky-600/30 hover:shadow-lg transition duration-200">
-          <i class="fas fa-paper-plane mr-2 text-xs"></i> 2026/2027 Admissions
+      <!-- Public Admission Enquiries Action + Mobile Menu Toggle -->
+      <div class="flex items-center space-x-2 flex-shrink-0">
+        <a href="#contact" class="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 shadow-md shadow-sky-600/30 hover:shadow-lg transition duration-200 whitespace-nowrap">
+          <i class="fas fa-paper-plane mr-1.5 sm:mr-2 text-[10px] sm:text-xs"></i>
+          <span class="hidden sm:inline">2026/2027 </span>Admissions
         </a>
+        <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" onclick="document.getElementById('mobile-nav-drawer').classList.toggle('hidden')" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">
+          <i class="fas fa-bars text-base"></i>
+        </button>
       </div>
+    </div>
+
+    <!-- Mobile & Tablet Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-sky-100 bg-white px-4 py-3 space-y-1 shadow-lg">
+      <a href="#about" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden')" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">About School</a>
+      <a href="#academics" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden')" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">Academics</a>
+      <a href="#campus" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden')" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">Campus Facilities</a>
+      <a href="#contact" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden')" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700">Contact & Enquiries</a>
     </div>
   </header>
 
@@ -611,5 +630,10 @@
     </div>
   </footer>
 
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html>

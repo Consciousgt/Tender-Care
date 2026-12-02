@@ -7,8 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tender Care">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0284c7">
   <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20192%20192%22><rect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230284c7%22/><text y=%22126%22 x=%2296%22 text-anchor=%22middle%22 font-size=%2286%22 font-family=%22sans-serif%22 font-weight=%22800%22 fill=%22white%22>TC</text></svg>">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -142,7 +144,8 @@
     .filters-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .form-control { padding: 8px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 13px; color: var(--gray-800); background: var(--white); outline: none; transition: border .15s; }
     .form-control:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(0,128,200,.1); }
-    #view-settings .form-control { width: 100%; box-sizing: border-box; }
+    #view-settings .form-control,
+    .modal-body .form-control { width: 100%; box-sizing: border-box; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 5px; }
 
     /* ── Student Avatar ── */
@@ -226,6 +229,10 @@
 
     /* Form row */
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; gap: 10px; }
+      .profile-info-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    }
     .form-group { margin-bottom: 14px; }
     .form-group.full { grid-column: 1 / -1; }
     .arrears-info { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
@@ -3472,7 +3479,28 @@
           <div class="form-group">
             <label class="form-label" style="color:#b45309;font-weight:700">Opening Arrears (₦)</label>
             <input id="edit-s-arrears" class="form-control" type="text" inputmode="decimal" placeholder="0.00">
-            <span style="font-size:11px;color:#856404">Correct if arrears was logged incorrectly</span>
+            <span style="font-size:11px;color:#856404;display:block;margin-top:3px">Prior balance owed; cleared first by tuition payments</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#059669;font-weight:700">Amount Paid So Far — Tuition &amp; Arrears (₦)</label>
+            <input id="edit-s-paid-so-far" class="form-control" type="text" inputmode="decimal" placeholder="0.00">
+            <span style="font-size:11px;color:#047857;display:block;margin-top:3px">Automatically updates Revenue, Receipts &amp; Ledger</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Date (for adjustment)</label>
+            <input id="edit-s-payment-date" class="form-control" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <select id="edit-s-payment-method" class="form-control">
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="POS">POS</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <div class="form-group full" id="edit-s-balance-preview" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-size:12px;color:#334155">
+            <!-- Live Bursary Accounting Preview populated via JS -->
           </div>
           <div class="form-group">
             <label class="form-label">Parent / Guardian Name</label>
@@ -4626,6 +4654,10 @@
         badge.title = "Offline — changes saved locally";
       }
     });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   });
 </script>
 

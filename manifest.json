@@ -1,0 +1,25 @@
+{
+  "name": "Tender Care Schools — BursarIQ",
+  "short_name": "Tender Care",
+  "description": "Tender Care Schools Institutional Operating System — Mobile-first School & Bursary Intelligence Platform powered by BursarIQ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20192%20192%22><rect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230284c7%22/><text y=%22126%22 x=%2296%22 text-anchor=%22middle%22 font-size=%2286%22 font-family=%22sans-serif%22 font-weight=%22800%22 fill=%22white%22>TC</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20512%20512%22><rect width=%22512%22 height=%22512%22 rx=%22108%22 fill=%22%230284c7%22/><text y=%22336%22 x=%22256%22 text-anchor=%22middle%22 font-size=%22230%22 font-family=%22sans-serif%22 font-weight=%22800%22 fill=%22white%22>TC</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

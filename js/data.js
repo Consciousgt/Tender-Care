@@ -904,9 +904,141 @@ class TenderCareDB {
     this.save(db);
     if (window.TenderCareFirebase) {
       window.TenderCareFirebase.saveStudent(db.students[idx]);
+      (db.payments || [])
+        .filter(p => p.studentId === id)
+        .forEach(p => window.TenderCareFirebase.savePayment && window.TenderCareFirebase.savePayment(p));
       window.TenderCareFirebase.saveLog(log);
     }
     return db.students[idx];
+  }
+
+  static getStudentTuitionPaid(studentId) {
+    const payments = this.getPayments({ studentId });
+    return Math.round(
+      payments.reduce((sum, p) => {
+        const b = this.getPaymentBreakdown(p);
+        return sum + (Number(b.arrearsRecovered) || 0) + (Number(b.termFeePaid) || 0);
+      }, 0) * 100
+    ) / 100;
+  }
+
+  static reconcileStudentTuitionPaid(studentId, targetPaidAmount, options = {}) {
+    const student = this.getStudentById(studentId);
+    if (!student) return { changed: false, delta: 0, previousPaid: 0, newPaid: 0 };
+
+    const targetPaid = Math.max(0, Math.round((Number(targetPaidAmount) || 0) * 100) / 100);
+    const currentPaid = this.getStudentTuitionPaid(studentId);
+    const delta = Math.round((targetPaid - currentPaid) * 100) / 100;
+
+    if (Math.abs(delta) <= 0.005) {
+      return { changed: false, delta: 0, previousPaid: currentPaid, newPaid: currentPaid };
+    }
+
+    const cfg = this.getConfig() || {};
+    const payDate = options.date || new Date().toISOString().split("T")[0];
+    const payMethod = options.paymentMethod || "Cash";
+
+    if (delta > 0) {
+      this.addPayment({
+        studentId: student.id,
+        studentName: `${student.firstName} ${student.lastName}`,
+        studentClass: student.currentClass,
+        category: "school_fees",
+        categoryName: "School Fees / Tuition",
+        amount: delta,
+        paymentMethod: payMethod,
+        date: payDate,
+        session: cfg.currentSession || "2026/2027",
+        term: cfg.currentTerm || "1st Term",
+        description: options.description || "Recorded via Learner Profile Edit (Amount Paid So Far)",
+        bypassDupGuard: true
+      });
+      return { changed: true, delta, previousPaid: currentPaid, newPaid: targetPaid };
+    }
+
+    // delta < 0: reduce or remove existing tuition payments newest-first
+    let remainingToReduce = Math.abs(delta);
+    const db = this.get();
+    const tuitionPayments = (db.payments || [])
+      .filter(p => {
+        if (p.studentId !== studentId) return false;
+        const b = this.getPaymentBreakdown(p);
+        return (b.arrearsRecovered + b.termFeePaid) > 0;
+      })
+      .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+
+    for (const pRef of tuitionPayments) {
+      if (remainingToReduce <= 0.005) break;
+      const p = (db.payments || []).find(x => x.id === pRef.id);
+      if (!p) continue;
+
+      if (Array.isArray(p.items) && p.items.length > 1) {
+        // Multi-item receipt: reduce tuition items inside p.items
+        for (let i = p.items.length - 1; i >= 0 && remainingToReduce > 0.005; i--) {
+          const it = p.items[i];
+          if (!this.isTuitionCategory(it.category, it.categoryName)) continue;
+          const itAmt = Number(it.amount) || 0;
+          if (itAmt <= remainingToReduce + 0.005) {
+            remainingToReduce = Math.round((remainingToReduce - itAmt) * 100) / 100;
+            p.items.splice(i, 1);
+          } else {
+            it.amount = Math.round((itAmt - remainingToReduce) * 100) / 100;
+            remainingToReduce = 0;
+          }
+        }
+        if (p.items.length === 0) {
+          this.save(db);
+          this.deletePayment(p.id);
+          continue;
+        }
+        p.itemCount = p.items.length;
+        p.amount = Math.round(p.items.reduce((s, it) => s + (Number(it.amount) || 0), 0) * 100) / 100;
+        if (p.items.length === 1) {
+          p.category = p.items[0].category;
+          p.categoryName = p.items[0].categoryName;
+          p.description = p.items[0].description || p.items[0].categoryName;
+        } else {
+          p.categoryName = [...new Set(p.items.map(it => it.categoryName))].join(", ");
+        }
+        p._pendingUpload = true;
+        p.updatedAt = new Date().toISOString();
+      } else {
+        const pAmt = Number(p.amount) || 0;
+        if (pAmt <= remainingToReduce + 0.005) {
+          remainingToReduce = Math.round((remainingToReduce - pAmt) * 100) / 100;
+          this.save(db);
+          this.deletePayment(p.id);
+          continue;
+        }
+        p.amount = Math.round((pAmt - remainingToReduce) * 100) / 100;
+        if (Array.isArray(p.items) && p.items[0]) {
+          p.items[0].amount = p.amount;
+        }
+        p._pendingUpload = true;
+        p.updatedAt = new Date().toISOString();
+        remainingToReduce = 0;
+      }
+    }
+
+    this.recalculateAllStudentBalances(db);
+    const updatedStudent = (db.students || []).find(s => s.id === studentId);
+    const log = this._buildLog(
+      "TUITION_PAID_ADJUSTED",
+      `Adjusted recorded tuition paid for ${student.firstName} ${student.lastName} from ₦${currentPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })} to ₦${targetPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+    );
+    if (!db.auditLogs) db.auditLogs = [];
+    db.auditLogs.unshift(log);
+    this.save(db);
+
+    if (window.TenderCareFirebase) {
+      (db.payments || [])
+        .filter(p => p.studentId === studentId)
+        .forEach(p => window.TenderCareFirebase.savePayment && window.TenderCareFirebase.savePayment(p));
+      if (updatedStudent) window.TenderCareFirebase.saveStudent(updatedStudent);
+      window.TenderCareFirebase.saveLog(log);
+    }
+
+    return { changed: true, delta, previousPaid: currentPaid, newPaid: targetPaid };
   }
 
   static deleteStudent(id) {
@@ -1033,8 +1165,11 @@ class TenderCareDB {
   static addPayment(payment) {
     const db = this.get();
 
+    const bypassDup = Boolean(payment.bypassDupGuard);
+    delete payment.bypassDupGuard;
+
     // Accidental double-submission guard: block identical payment submitted within 20s
-    const isDup = (db.payments || []).find(p =>
+    const isDup = !bypassDup && (db.payments || []).find(p =>
       p.studentId === payment.studentId &&
       Number(p.amount) === Number(payment.amount) &&
       p.date === payment.date &&
