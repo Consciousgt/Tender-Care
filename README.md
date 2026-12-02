@@ -5,9 +5,9 @@ A modern, responsive, automated record-keeping and bursary management web platfo
 ---
 
 ## 🎨 Official Brand Identity
-- **Primary Color:** Sky Blue (`#0284C7`, `#0EA5E9`, `#38BDF8`, `#E0F2FE`)
-- **Secondary Tone:** Pure White (`#FFFFFF`)
-- **Neutral Accent:** Modern Slate Gray (`#F8FAFC`, `#E2E8F0`, `#64748B`, `#1E293B`)
+- **Primary Color:** Deep Teal (`#0F766E`, `#0D9488`, `#14B8A6`, `#CCFBF1`)
+- **Accent Tone:** Coral Amber (`#F59E0B`, `#D97706`, `#FBBF24`)
+- **Secondary Tone:** Pure White (`#FFFFFF`) & Crisp Slate (`#F8FAFC`, `#E2E8F0`, `#0F172A`)
 - **Current Academic Session:** **2026/2027**
 - **Motto:** *"Nurturing Excellence"*
 
@@ -52,17 +52,12 @@ Classes are organized into **3 distinct sections**:
 
 ---
 
-## 🔐 Administrative Login Credentials
+## 🔐 Administrative Portal Security
 
 To log into the administration portal, navigate to `/admin` (or `admin/index.html`):
-
-| Role | Username | Password |
-|---|---|---|
-| **Principal Administrator** | `admin` | `tendercare2026` |
-| **Bursary Officer** | `bursar` | `bursar123` |
-| **Academic Records Officer** | `records` | `recordpass` |
-
-*(Quick-login buttons are also available on the login screen for 1-click administrative testing. Update credentials in `js/auth.js`, `login.html`, and `admin/index.html` before production deployment.)*
+- Credentials are verified against iterated salted **SHA-256** hashes (`js/crypto.js` & `js/auth.js`) with **5-attempt lockout** and **30-minute idle auto-logout**.
+- Browser database records (`localStorage`) are encrypted using `TenderCareCrypto` (`TCSEC1` authenticated envelope).
+- Update administrator passwords inside **System Settings -> Security & Password Management** right after initial deployment.
 
 ---
 

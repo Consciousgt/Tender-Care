@@ -99,13 +99,23 @@ rules_version = '2';
 //     Immutable on update: id, col, targetId
 //
 // 13. `schoolSettings` (Document ID: `institutionalConfig`)
-//     Singleton institutional system settings & synced admin credential overrides.
+//     Singleton institutional system settings & salted-hash admin credentials.
 //     Required: schoolName, currentSession, currentTerm, updatedAt
-//     Optional: schoolShortName, acronym, motto, address, contactEmail, websiteUrl,
-//               phone, adminContact, currency, currencySymbol,
-//               bankDetails (map: bankName/name, accountName, accountNumber, tinNumber),
-//               adminCredentials (list <= 10 of {username, password, role, name})
+//     Optional: schoolShortName, acronym, motto, address, email, contactEmail,
+//               websiteUrl, phone, adminContact, currency, currencySymbol,
+//               bankName, bankAccountNumber, bankAccountName, tinNumber,
+//               bankDetails (map <= 10 keys: bankName/name, accountName, accountNumber, tinNumber),
+//               adminCredentials (list <= 10 of {username, salt, passwordHash, role, name};
+//                                 plaintext `password` keys strictly rejected)
+//     Constraints: Top-level map bounded to <= 40 keys; plaintext `password` rejected
 //     Delete: Permanently blocked
+//
+// SECURITY MODE NOTE:
+//   `isProductionMode()` below is currently `false` (compatibility mode) so the
+//   live school portal and real-time sync work while js/auth.js uses client-side
+//   sessions. Once Firebase Auth staff users are provisioned, flip
+//   `isProductionMode()` to `true` to enforce `isAuthorizedStaff()` on all reads,
+//   writes, and deletes.
 // ===============================================================
 
 service cloud.firestore {
@@ -115,12 +125,13 @@ service cloud.firestore {
     // Global Security Gate & Helper Functions
     // ===============================================================
 
-    // SECURITY SWITCH:
+    // SECURITY SWITCH (MUST REVIEW BEFORE PRODUCTION LOCKDOWN):
     // • false: Compatibility mode for current client app (js/auth.js uses
     //          client-side sessionStorage without Firebase Auth), while still
     //          enforcing strict schema, type, size, and immutability rules.
-    // • true:  Strict Firebase Auth enforcement with role/verified-email claims.
-    //          Enable this once Firebase Authentication is wired into js/auth.js.
+    // • true:  Strict Firebase Auth enforcement with role/verified-email claims
+    //          via `isAuthorizedStaff()`. Flip this to `true` immediately after
+    //          adding Firebase Auth staff users and wiring Firebase Auth into js/auth.js.
     function isProductionMode() {
       return false;
     }
@@ -632,22 +643,26 @@ service cloud.firestore {
     // 13. INSTITUTIONAL SCHOOL SETTINGS
     function isValidBankDetails(bank) {
       return bank is map &&
+        bank.keys().size() <= 10 &&
         bank.keys().hasOnly(['bankName', 'name', 'accountName', 'accountNumber', 'tinNumber']) &&
-        (!('bankName' in bank) || (bank.bankName is string && bank.bankName.size() <= 150)) &&
-        (!('name' in bank) || (bank.name is string && bank.name.size() <= 150)) &&
-        (!('accountName' in bank) || (bank.accountName is string && bank.accountName.size() <= 150)) &&
-        (!('accountNumber' in bank) || (bank.accountNumber is string && bank.accountNumber.size() <= 40)) &&
-        (!('tinNumber' in bank) || (bank.tinNumber is string && bank.tinNumber.size() <= 60));
+        (!('bankName' in bank) || bank.bankName == null || (bank.bankName is string && bank.bankName.size() <= 150)) &&
+        (!('name' in bank) || bank.name == null || (bank.name is string && bank.name.size() <= 150)) &&
+        (!('accountName' in bank) || bank.accountName == null || (bank.accountName is string && bank.accountName.size() <= 150)) &&
+        (!('accountNumber' in bank) || bank.accountNumber == null || (bank.accountNumber is string && bank.accountNumber.size() <= 40)) &&
+        (!('tinNumber' in bank) || bank.tinNumber == null || (bank.tinNumber is string && bank.tinNumber.size() <= 60));
     }
 
     function isValidAdminCredEntry(entry) {
       return entry is map &&
-        entry.keys().hasAll(['username', 'password']) &&
-        entry.keys().hasOnly(['username', 'password', 'role', 'name']) &&
+        entry.keys().size() <= 10 &&
+        !('password' in entry) &&
+        entry.keys().hasAll(['username', 'salt', 'passwordHash']) &&
+        entry.keys().hasOnly(['username', 'salt', 'passwordHash', 'role', 'name']) &&
         entry.username is string && entry.username.size() >= 1 && entry.username.size() <= 50 &&
-        entry.password is string && entry.password.size() >= 1 && entry.password.size() <= 128 &&
-        (!('role' in entry) || (entry.role is string && entry.role.size() <= 80)) &&
-        (!('name' in entry) || (entry.name is string && entry.name.size() <= 120));
+        entry.salt is string && entry.salt.size() >= 8 && entry.salt.size() <= 128 &&
+        entry.passwordHash is string && entry.passwordHash.size() >= 32 && entry.passwordHash.size() <= 128 &&
+        (!('role' in entry) || entry.role == null || (entry.role is string && entry.role.size() <= 80)) &&
+        (!('name' in entry) || entry.name == null || (entry.name is string && entry.name.size() <= 120));
     }
 
     function isValidAdminCredentialsList(creds) {
@@ -668,11 +683,14 @@ service cloud.firestore {
     function isValidSchoolSettings(docId) {
       let data = request.resource.data;
       return docId == 'institutionalConfig' &&
+        data.keys().size() <= 40 &&
+        !('password' in data) &&
         hasRequiredFields(['schoolName', 'currentSession', 'currentTerm', 'updatedAt']) &&
         hasOnlyAllowedFields([
           'schoolName', 'schoolShortName', 'acronym', 'motto', 'address',
-          'contactEmail', 'websiteUrl', 'phone', 'adminContact',
+          'email', 'contactEmail', 'websiteUrl', 'phone', 'adminContact',
           'currentSession', 'currentTerm', 'currency', 'currencySymbol',
+          'bankName', 'bankAccountNumber', 'bankAccountName', 'tinNumber',
           'bankDetails', 'adminCredentials', 'updatedAt'
         ]) &&
         validStringLength('schoolName', 1, 200) &&
@@ -680,6 +698,7 @@ service cloud.firestore {
         validOptionalString('acronym', 0, 20) &&
         validOptionalString('motto', 0, 250) &&
         validOptionalString('address', 0, 300) &&
+        validOptionalString('email', 0, 120) &&
         validOptionalString('contactEmail', 0, 120) &&
         validOptionalString('websiteUrl', 0, 250) &&
         validOptionalString('phone', 0, 50) &&
@@ -688,6 +707,10 @@ service cloud.firestore {
         validStringLength('currentTerm', 1, 30) &&
         validOptionalString('currency', 0, 15) &&
         validOptionalString('currencySymbol', 0, 15) &&
+        validOptionalString('bankName', 0, 150) &&
+        validOptionalString('bankAccountNumber', 0, 40) &&
+        validOptionalString('bankAccountName', 0, 150) &&
+        validOptionalString('tinNumber', 0, 60) &&
         (!('bankDetails' in data) || isValidBankDetails(data.bankDetails)) &&
         (!('adminCredentials' in data) || isValidAdminCredentialsList(data.adminCredentials)) &&
         validStringLength('updatedAt', 8, 50);

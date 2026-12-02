@@ -66,6 +66,8 @@ window.TenderCareFirebase = {
   _syncing: false,
   _realtimeActive: false,
   _refreshTimer: null,
+  _sessionReadsEstimate: 0,
+  _lastSyncAt: null,
 
   _scheduleRefresh(cb) {
     if (this._refreshTimer) clearTimeout(this._refreshTimer);
@@ -104,22 +106,22 @@ window.TenderCareFirebase = {
       if (iconEl) iconEl.className = "fas fa-cloud text-emerald-500";
       textEl.textContent = text || "Cloud Synced";
     } else if (status === "syncing") {
-      badge.style.background = "#eff6ff";
-      badge.style.borderColor = "#bfdbfe";
-      badge.style.color = "#1e40af";
-      if (iconEl) iconEl.className = "fas fa-sync fa-spin text-sky-500";
+      badge.style.background = "#f0fdfa";
+      badge.style.borderColor = "#99f6e4";
+      badge.style.color = "#0f766e";
+      if (iconEl) iconEl.className = "fas fa-sync fa-spin";
       textEl.textContent = text || "Syncing...";
     } else if (status === "offline") {
       badge.style.background = "#fffbeb";
       badge.style.borderColor = "#fde68a";
       badge.style.color = "#92400e";
-      if (iconEl) iconEl.className = "fas fa-cloud-rain text-amber-500";
+      if (iconEl) iconEl.className = "fas fa-cloud-rain";
       textEl.textContent = text || "Offline";
     } else if (status === "local") {
-      badge.style.background = "#f0f9ff";
-      badge.style.borderColor = "#bae6fd";
-      badge.style.color = "#0369a1";
-      if (iconEl) iconEl.className = "fas fa-database text-sky-500";
+      badge.style.background = "#f0fdfa";
+      badge.style.borderColor = "#99f6e4";
+      badge.style.color = "#0f766e";
+      if (iconEl) iconEl.className = "fas fa-database";
       textEl.textContent = text || "Local Mode";
     } else {
       badge.style.background = "#fef2f2";
@@ -211,12 +213,14 @@ window.TenderCareFirebase = {
     const lastSync = Number(localStorage.getItem("tendercare_last_cloud_sync") || 0);
 
     // Free Spark Plan Quota Shield:
-    // When real-time listeners are active, full collection scans via getDocs are completely disabled
-    // unless explicitly forced by the admin (e.g. clicking the manual audit/sync button).
-    if (!force && this._realtimeActive) {
+    // Automatic/background sync NEVER executes full-collection getDocs() scans
+    // (onSnapshot + IndexedDB persistentLocalCache already syncs deltas with minimal reads).
+    // Full collection reconciliation only runs on explicit manual sync (force === true).
+    if (!force) {
       this._syncing = true;
       try {
         await this._flushPendingOfflineChanges();
+        this._lastSyncAt = now;
         this._setSyncStatus("synced", "Cloud Synced");
       } catch (err) {
         console.warn("[TenderCare Firebase] Offline flush note:", err.message);
@@ -226,15 +230,9 @@ window.TenderCareFirebase = {
       return;
     }
 
-    // Rate-limit forced manual full scans to at most once every 30 seconds
-    if (force && lastSync && (now - lastSync < 30 * 1000)) {
-      console.log("[TenderCare Firebase] Quota shield: Manual sync throttled (< 30s since last scan).");
-      return;
-    }
-
-    // Rate-limit unforced full scans when realtime is not yet active to 15 minutes
-    if (!force && lastSync && (now - lastSync < 15 * 60 * 1000)) {
-      console.log("[TenderCare Firebase] Quota shield active: Full scan throttled. Local cache active.");
+    // Rate-limit forced manual full scans to at most once every 60 seconds to protect Spark 50k/day quota
+    if (force && lastSync && (now - lastSync < 60 * 1000)) {
+      console.log("[TenderCare Firebase] Quota shield: Manual sync throttled (< 60s since last scan).");
       return;
     }
 
@@ -638,6 +636,13 @@ window.TenderCareFirebase = {
     if (!isFirebaseConfigured || !db || !config) { this._setSyncStatus("local", "Local Mode"); return; }
     try {
       const clean = this._sanitize(config);
+      if (Array.isArray(clean.adminCredentials)) {
+        clean.adminCredentials = clean.adminCredentials.map(acc => {
+          if (!acc || typeof acc !== "object") return acc;
+          const { password, ...safeAcc } = acc;
+          return safeAcc;
+        });
+      }
       clean.updatedAt = new Date().toISOString();
       await setDoc(doc(db, "schoolSettings", "institutionalConfig"), clean, { merge: true });
       this._setSyncStatus("synced", "Cloud Synced");
@@ -1026,9 +1031,22 @@ window.TenderCareFirebase = {
           localDb.config = Object.assign({}, localDb.config || {}, cloudCfg);
           window.TenderCareDB.save(localDb);
         }
-        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cloudCfg));
+        if (window.TenderCareCrypto) {
+          window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", cloudCfg);
+        } else {
+          localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cloudCfg));
+        }
         if (Array.isArray(cloudCfg.adminCredentials) && cloudCfg.adminCredentials.length > 0) {
-          localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(cloudCfg.adminCredentials));
+          const safeCreds = cloudCfg.adminCredentials.map(acc => {
+            if (!acc || typeof acc !== "object") return acc;
+            const { password, ...rest } = acc;
+            return rest;
+          });
+          if (window.TenderCareCrypto) {
+            window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS", safeCreds);
+          } else {
+            localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(safeCreds));
+          }
         }
         if (window.TenderCareApp && window.TenderCareApp.applyConfigToDom) {
           window.TenderCareApp.applyConfigToDom(cloudCfg);

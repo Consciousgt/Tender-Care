@@ -6,6 +6,41 @@
  */
 const TenderCareApp = (() => {
   let currentTab = "dashboard";
+  let _learnersPage = 1;
+  let _learnersPageSize = 50;
+  let _learnersFilterSig = "";
+
+  function _svgAvatarDataUri(firstName, lastName, size = 80) {
+    const fn = String(firstName || "").trim();
+    const ln = String(lastName || "").trim();
+    const initials = ((fn[0] || "") + (ln[0] || "")).toUpperCase() || "TC";
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#0f766e'/><stop offset='100%' stop-color='#14b8a6'/></linearGradient></defs><rect width='${size}' height='${size}' rx='${Math.round(size/2)}' fill='url(#g)'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#ffffff' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='${Math.round(size * 0.36)}'>${initials}</text></svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  function _buildAvatarHTML(student, size = 34) {
+    const fn = String(student?.firstName || "").trim();
+    const ln = String(student?.lastName || "").trim();
+    const initials = _escape(((fn[0] || "") + (ln[0] || "")).toUpperCase() || "TC");
+    const avatar = String(student?.avatar || "").trim();
+    if (avatar && !avatar.includes("via.placeholder.com")) {
+      const cls = size >= 64 ? "student-avatar-lg" : "student-avatar-sm";
+      return `<img src="${_escape(avatar)}" class="${cls}" loading="lazy" decoding="async" alt="${initials}">`;
+    }
+    const fs = size >= 64 ? "20px" : "11px";
+    return `<span class="student-avatar-initials" style="width:${size}px;height:${size}px;font-size:${fs}">${initials}</span>`;
+  }
+
+  function setLearnersPage(page) {
+    _learnersPage = Math.max(1, Number(page) || 1);
+    loadLearnersTab();
+  }
+
+  function setLearnersPageSize(size) {
+    _learnersPageSize = Number(size) || 50;
+    _learnersPage = 1;
+    loadLearnersTab();
+  }
 
   // ── Currency Helpers ──────────────────────────────────────────────────────
   // Parses a raw input like "150,000", "150,000.50", or 150000 into a clean float
@@ -264,8 +299,8 @@ const TenderCareApp = (() => {
         <div class="recent-pay-item">
           <div class="rp-icon"><i class="fas fa-receipt"></i></div>
           <div class="rp-info">
-            <div class="rp-name">${p.studentName}</div>
-            <div class="rp-meta">${p.categoryName} · ${p.studentClass}</div>
+            <div class="rp-name">${_escape(p.studentName)}</div>
+            <div class="rp-meta">${_escape(p.categoryName)} · ${_escape(p.studentClass)}</div>
           </div>
           <div class="rp-amount" style="color:green;font-weight:700">+₦${formatAmount(p.amount, true)}</div>
         </div>`).join("") : `<div class="empty-state"><i class="fas fa-inbox"></i><p>No payments recorded yet. System is fresh.</p></div>`;
@@ -279,7 +314,7 @@ const TenderCareApp = (() => {
         <div class="recent-pay-item">
           <div class="rp-icon" style="background:#fff3cd"><i class="fas fa-exclamation-triangle" style="color:#856404"></i></div>
           <div class="rp-info">
-            <div class="rp-name">${b.name} (${b.class})</div>
+            <div class="rp-name">${_escape(b.name)} (${_escape(b.class)})</div>
             <div class="rp-meta">Arrears: ₦${formatAmount(b.arrearsBalance, true)} | Term Rem: ₦${formatAmount(b.termFeeBalance, true)}</div>
           </div>
           <div class="rp-amount" style="color:#b91c1c;font-weight:700">₦${formatAmount(b.totalOutstanding, true)}</div>
@@ -308,16 +343,30 @@ const TenderCareApp = (() => {
       );
     }
 
+    const filterSig = `${sectionFilter}|${classFilter}|${searchInput}`;
+    if (filterSig !== _learnersFilterSig) {
+      _learnersFilterSig = filterSig;
+      _learnersPage = 1;
+    }
+
+    const totalCount = students.length;
+    const pageSize = _learnersPageSize > 0 ? _learnersPageSize : Math.max(totalCount, 1);
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    if (_learnersPage > totalPages) _learnersPage = totalPages;
+    const startIdx = (_learnersPage - 1) * pageSize;
+    const visibleStudents = _learnersPageSize === 0 ? students : students.slice(startIdx, startIdx + pageSize);
+
     const tbody = document.getElementById("learners-table-body");
     if (!tbody) return;
-    tbody.innerHTML = students.length ? students.map(s => {
+    tbody.innerHTML = visibleStudents.length ? visibleStudents.map(s => {
       const bal = TenderCareDB.getStudentBalance(s.id);
       const isFullyPaid = bal.totalOutstanding === 0;
+      const safeId = _escape(s.id);
       return `<tr>
-        <td><img src="${s.avatar || 'https://via.placeholder.com/38'}" class="student-avatar-sm"> ${s.regNo}</td>
-        <td><b>${s.firstName} ${s.lastName}</b></td>
-        <td><span class="class-badge" style="background:#e0f2fe;color:#0369a1;font-weight:600;padding:2px 8px;border-radius:12px;font-size:11px">${s.currentClass}</span></td>
-        <td>${(window.getSectionByClass?.(s.currentClass)?.name) || "—"}</td>
+        <td><div style="display:flex;align-items:center;gap:8px">${_buildAvatarHTML(s, 32)} <span>${_escape(s.regNo)}</span></div></td>
+        <td><b>${_escape(s.firstName)} ${_escape(s.lastName)}</b></td>
+        <td><span class="class-badge" style="background:#ccfbf1;color:#0f766e;font-weight:600;padding:2px 8px;border-radius:12px;font-size:11px">${_escape(s.currentClass)}</span></td>
+        <td>${_escape((window.getSectionByClass?.(s.currentClass)?.name) || "—")}</td>
         <td style="font-weight:600">₦${formatAmount(s.termFee || 0, true)}</td>
         <td style="color:#047857;font-weight:700">
           ₦${formatAmount(bal.termFeePaid || 0, true)}
@@ -333,16 +382,39 @@ const TenderCareApp = (() => {
           ${bal.totalOutstanding > 0 ? "₦" + formatAmount(bal.totalOutstanding, true) : "<span class='badge badge-active'>✓ Fully Paid</span>"}
         </td>
         <td>
-          <button class="btn-icon" onclick="TenderCareApp.openStudentProfile('${s.id}')" title="View Profile"><i class="fas fa-user"></i></button>
-          <button class="btn-icon" style="color:#0f766e" onclick="TenderCareApp.printSingleStudentBill('${s.id}')" title="Print Next Term Fee Bill"><i class="fas fa-file-invoice"></i></button>
-          <button class="btn-icon" style="color:#7c3aed" onclick="TenderCareApp.openEditStudentModal('${s.id}')" title="Edit Profile"><i class="fas fa-edit"></i></button>
-          <button class="btn-icon" onclick="TenderCareApp.openRecordPayment('${s.id}')" title="Record Payment"><i class="fas fa-plus-circle"></i></button>
-          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeleteStudent('${s.id}')" title="Archive"><i class="fas fa-archive"></i></button>
+          <button class="btn-icon" onclick="TenderCareApp.openStudentProfile('${safeId}')" title="View Profile"><i class="fas fa-user"></i></button>
+          <button class="btn-icon" style="color:#0f766e" onclick="TenderCareApp.printSingleStudentBill('${safeId}')" title="Print Next Term Fee Bill"><i class="fas fa-file-invoice"></i></button>
+          <button class="btn-icon" style="color:#d97706" onclick="TenderCareApp.openEditStudentModal('${safeId}')" title="Edit Profile"><i class="fas fa-edit"></i></button>
+          <button class="btn-icon" onclick="TenderCareApp.openRecordPayment('${safeId}')" title="Record Payment"><i class="fas fa-plus-circle"></i></button>
+          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeleteStudent('${safeId}')" title="Archive"><i class="fas fa-archive"></i></button>
         </td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="empty-cell">No learners enrolled yet. Click "Enroll Learner" above to add your first student record!</td></tr>`;
 
-    _setText("learner-count", students.length + " learner(s)");
+    _setText("learner-count", totalCount + " learner(s)");
+    const pagerEl = document.getElementById("learners-pagination");
+    if (pagerEl) {
+      if (totalCount === 0) {
+        pagerEl.innerHTML = "";
+      } else {
+        const shownFrom = _learnersPageSize === 0 ? 1 : startIdx + 1;
+        const shownTo = _learnersPageSize === 0 ? totalCount : Math.min(totalCount, startIdx + visibleStudents.length);
+        pagerEl.innerHTML = `
+          <div style="font-size:12px;color:#64748b">Showing <b>${shownFrom}–${shownTo}</b> of <b>${totalCount}</b> learners</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <select class="form-control" style="padding:4px 8px;font-size:12px;width:auto" onchange="TenderCareApp.setLearnersPageSize(this.value)" title="Rows per page">
+              <option value="50" ${_learnersPageSize === 50 ? 'selected' : ''}>50 / page</option>
+              <option value="100" ${_learnersPageSize === 100 ? 'selected' : ''}>100 / page</option>
+              <option value="0" ${_learnersPageSize === 0 ? 'selected' : ''}>Show All (${totalCount})</option>
+            </select>
+            ${_learnersPageSize > 0 && totalPages > 1 ? `
+              <button class="btn-secondary btn-sm" ${_learnersPage <= 1 ? 'disabled' : ''} onclick="TenderCareApp.setLearnersPage(${_learnersPage - 1})"><i class="fas fa-chevron-left"></i> Prev</button>
+              <span style="font-size:12px;font-weight:700;color:#0f766e;padding:0 6px">Page ${_learnersPage} / ${totalPages}</span>
+              <button class="btn-secondary btn-sm" ${_learnersPage >= totalPages ? 'disabled' : ''} onclick="TenderCareApp.setLearnersPage(${_learnersPage + 1})">Next <i class="fas fa-chevron-right"></i></button>
+            ` : ''}
+          </div>`;
+      }
+    }
   }
 
   // ── CLASS HUB ────────────────────────────────────────────────────
@@ -395,7 +467,7 @@ const TenderCareApp = (() => {
             <button class="btn-primary btn-sm" style="flex:1;font-size:11.5px" onclick="TenderCareApp.openClassDetail('${cls}')">
               <i class="fas fa-eye"></i> View Records
             </button>
-            <button class="btn-secondary btn-sm" style="background:#f1f5f9;color:#0284c7;border-color:#cbd5e1;padding:4px 10px;font-size:11.5px" onclick="TenderCareReports.printClassRecords('${cls}')" title="Print ${cls} Records Sheet">
+            <button class="btn-secondary btn-sm" style="background:#f1f5f9;color:#0f766e;border-color:#cbd5e1;padding:4px 10px;font-size:11.5px" onclick="TenderCareReports.printClassRecords('${cls}')" title="Print ${cls} Records Sheet">
               <i class="fas fa-print"></i> Print
             </button>
           </div>`;
@@ -551,23 +623,25 @@ const TenderCareApp = (() => {
       const bal = item.balance;
       const isCleared = item.isCleared;
       const secName = (window.getSectionByClass?.(s.currentClass)?.name) || "—";
-      const avatarSrc = s.avatar || "https://via.placeholder.com/38";
+      const safeId = _escape(s.id);
 
       return `<tr>
         <td style="text-align:center">
-          <input type="checkbox" class="clearance-chk" value="${s.id}" data-cleared="${isCleared ? '1' : '0'}" ${isCleared ? 'checked' : ''} onchange="TenderCareApp.updateClearanceSelectionCount()" style="cursor:pointer;width:16px;height:16px">
+          <input type="checkbox" class="clearance-chk" value="${safeId}" data-cleared="${isCleared ? '1' : '0'}" ${isCleared ? 'checked' : ''} onchange="TenderCareApp.updateClearanceSelectionCount()" style="cursor:pointer;width:16px;height:16px">
         </td>
         <td>
-          <img src="${avatarSrc}" class="student-avatar-sm" alt="Learner">
-          <span style="font-family:monospace;font-weight:700;font-size:12px">${s.regNo || '—'}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${_buildAvatarHTML(s, 32)}
+            <span style="font-family:monospace;font-weight:700;font-size:12px">${_escape(s.regNo || '—')}</span>
+          </div>
         </td>
         <td>
-          <a href="javascript:void(0)" onclick="TenderCareApp.openStudentProfile('${s.id}')" style="font-weight:700;color:#0f172a;text-decoration:none">
-            ${s.firstName} ${s.lastName}
+          <a href="javascript:void(0)" onclick="TenderCareApp.openStudentProfile('${safeId}')" style="font-weight:700;color:#0f172a;text-decoration:none">
+            ${_escape(s.firstName)} ${_escape(s.lastName)}
           </a>
         </td>
-        <td><span class="class-badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">${s.currentClass}</span></td>
-        <td><span style="font-size:12px;color:#64748b">${secName}</span></td>
+        <td><span class="class-badge" style="background:#ccfbf1;color:#0f766e;font-weight:700">${_escape(s.currentClass)}</span></td>
+        <td><span style="font-size:12px;color:#64748b">${_escape(secName)}</span></td>
         <td style="font-weight:600">₦${formatAmount(s.termFee || 0, true)}</td>
         <td style="font-weight:700;color:#059669">₦${formatAmount(bal.termFeePaid || 0, true)}</td>
         <td style="font-weight:700;color:${isCleared ? 'green' : '#b91c1c'}">
@@ -831,16 +905,17 @@ const TenderCareApp = (() => {
         }
       }
 
+      const safeId = _escape(p.id);
       return `<tr>
-        <td><b>${p.receiptNo}</b></td>
-        <td>${p.date}</td>
-        <td>${p.studentName}</td>
-        <td>${p.studentClass}</td>
+        <td><b>${_escape(p.receiptNo)}</b></td>
+        <td>${_escape(p.date)}</td>
+        <td>${_escape(p.studentName)}</td>
+        <td>${_escape(p.studentClass)}</td>
         <td>
-          <div style="font-weight:700;color:#0f172a">${catDisplay}</div>
-          ${descDisplay ? `<div style="font-size:11.5px;color:#475569;margin-top:2px"><i class="fas fa-tag" style="font-size:9.5px;color:var(--sky)"></i> ${descDisplay}</div>` : ''}
-          ${Array.isArray(p.items) && p.items.length > 1 ? `<span class="badge" style="background:#e0e7ff;color:#4338ca;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:3px;display:inline-block"><i class="fas fa-receipt"></i> ${p.items.length} items on receipt</span>` : ''}
-          ${!isSpecificCat && b.otherFeesPaid > 0 ? `<span class="badge" style="background:#f3e8ff;color:#7c3aed;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:3px;margin-left:3px;display:inline-block"><i class="fas fa-tshirt"></i> Other Fee: ₦${formatAmount(b.otherFeesPaid, true)}</span>` : ''}
+          <div style="font-weight:700;color:#0f172a">${_escape(catDisplay)}</div>
+          ${descDisplay ? `<div style="font-size:11.5px;color:#475569;margin-top:2px"><i class="fas fa-tag" style="font-size:9.5px;color:var(--sky)"></i> ${_escape(descDisplay)}</div>` : ''}
+          ${Array.isArray(p.items) && p.items.length > 1 ? `<span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:3px;display:inline-block"><i class="fas fa-receipt"></i> ${p.items.length} items on receipt</span>` : ''}
+          ${!isSpecificCat && b.otherFeesPaid > 0 ? `<span class="badge" style="background:#fef3c7;color:#b45309;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:3px;margin-left:3px;display:inline-block"><i class="fas fa-tshirt"></i> Other Fee: ₦${formatAmount(b.otherFeesPaid, true)}</span>` : ''}
         </td>
         <td style="color:green;font-weight:700">
           ₦${formatAmount(amtDisplay, true)}
@@ -848,11 +923,11 @@ const TenderCareApp = (() => {
         </td>
         <td style="${b.arrearsRecovered > 0 ? 'color:#b45309;font-weight:700' : ''}">${b.arrearsRecovered > 0 ? "₦" + formatAmount(b.arrearsRecovered, true) : "—"}</td>
         <td style="${b.termFeePaid > 0 ? 'color:green;font-weight:600' : ''}">${b.termFeePaid > 0 ? "₦" + formatAmount(b.termFeePaid, true) : "—"}</td>
-        <td>${p.paymentMethod}</td>
+        <td>${_escape(p.paymentMethod)}</td>
         <td>
-          <button class="btn-icon" onclick="TenderCareReports.printReceipt('${p.id}')" title="Print Receipt"><i class="fas fa-print"></i></button>
-          <button class="btn-icon" style="color:#7c3aed" onclick="TenderCareApp.openEditPaymentModal('${p.id}')" title="Correct Payment"><i class="fas fa-edit"></i></button>
-          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeletePayment('${p.id}')" title="Delete Payment"><i class="fas fa-trash-alt"></i></button>
+          <button class="btn-icon" onclick="TenderCareReports.printReceipt('${safeId}')" title="Print Receipt"><i class="fas fa-print"></i></button>
+          <button class="btn-icon" style="color:#d97706" onclick="TenderCareApp.openEditPaymentModal('${safeId}')" title="Correct Payment"><i class="fas fa-edit"></i></button>
+          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeletePayment('${safeId}')" title="Delete Payment"><i class="fas fa-trash-alt"></i></button>
         </td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="empty-cell">No payment records logged yet.</td></tr>`;
@@ -1078,7 +1153,7 @@ const TenderCareApp = (() => {
       return '<tr>' +
         '<td style="text-align:center;color:#94a3b8;font-weight:600;padding:6px 8px">' + (idx + 1) + '</td>' +
         '<td style="padding:6px 8px"><b style="color:#0f172a">' + sName + '</b><div style="font-size:10.5px;color:#64748b;font-family:monospace">' + (s.regNo || s.id || '') + '</div></td>' +
-        '<td style="padding:6px 8px"><span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10.5px">' + sClass + '</span></td>' +
+        '<td style="padding:6px 8px"><span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:10.5px">' + sClass + '</span></td>' +
         '<td style="padding:6px 8px;text-align:right;color:#64748b">\u20a6' + formatAmount(s.termFee || 0, true) + '</td>' +
         '<td style="padding:6px 8px;text-align:right">' +
           '<input type="number" class="fn-student-fee-input" data-student-id="' + s.id + '" data-arrears="' + arrears + '" value="' + nextFee + '" min="0" step="500" style="width:115px;padding:3px 6px;font-size:12px;font-weight:700;color:#0d9488;border:1.5px solid #5eead4;border-radius:4px;text-align:right" oninput="TenderCareApp.onRosterFeeInput(this)">' +
@@ -1279,7 +1354,7 @@ const TenderCareApp = (() => {
 
     const sectionBadges = {
       primary: `<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:700;font-size:11px"><i class="fas fa-child"></i> Primary School</span>`,
-      junior:  `<span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700;font-size:11px"><i class="fas fa-book-reader"></i> Junior College</span>`,
+      junior:  `<span class="badge" style="background:#ccfbf1;color:#0f766e;font-weight:700;font-size:11px"><i class="fas fa-book-reader"></i> Junior College</span>`,
       senior:  `<span class="badge" style="background:#ede9fe;color:#7c3aed;font-weight:700;font-size:11px"><i class="fas fa-graduation-cap"></i> Senior College</span>`,
       general: `<span class="badge" style="background:#f1f5f9;color:#475569;font-weight:700;font-size:11px"><i class="fas fa-university"></i> General Account</span>`
     };
@@ -1289,23 +1364,24 @@ const TenderCareApp = (() => {
     tbody.innerHTML = expenses.length ? expenses.map(e => {
       const accountBadge = sectionBadges[e.section || "general"] || sectionBadges.general;
       const periodDisplay = (e.period === "one_time" || e.period === "onetime") ? "One-Time" : _capitalise(e.period);
+      const safeId = _escape(e.id);
       return `<tr>
-        <td style="font-family:monospace;font-size:11.5px;font-weight:700">${e.id}</td>
-        <td>${e.date}</td>
+        <td style="font-family:monospace;font-size:11.5px;font-weight:700">${safeId}</td>
+        <td>${_escape(e.date)}</td>
         <td>
-          <b>${e.description}</b>
-          ${e.notes ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${e.notes}</div>` : ''}
-          ${e.batchId ? `<span class="badge" style="background:#fce7f3;color:#be185d;font-size:9.5px;padding:1px 5px;border-radius:6px;margin-top:2px;display:inline-block">Batch Entry</span>` : ''}
+          <b>${_escape(e.description)}</b>
+          ${e.notes ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${_escape(e.notes)}</div>` : ''}
+          ${e.batchId ? `<span class="badge" style="background:#fef3c7;color:#b45309;font-size:9.5px;padding:1px 5px;border-radius:6px;margin-top:2px;display:inline-block">Batch Entry</span>` : ''}
         </td>
-        <td>${e.category}</td>
+        <td>${_escape(e.category)}</td>
         <td>${accountBadge}</td>
-        <td><span class="badge-period ${e.period}">${periodDisplay}</span></td>
+        <td><span class="badge-period ${_escape(e.period)}">${_escape(periodDisplay)}</span></td>
         <td style="color:crimson;font-weight:700;text-align:right">₦${formatAmount(e.amount, true)}</td>
-        <td>${e.session} · ${e.term || ""}</td>
-        <td>${e.recordedBy}</td>
+        <td>${_escape(e.session)} · ${_escape(e.term || "")}</td>
+        <td>${_escape(e.recordedBy)}</td>
         <td style="white-space:nowrap">
-          <button class="btn-icon" style="color:#7c3aed" onclick="TenderCareApp.openEditExpenseModal('${e.id}')" title="Edit / Correct Expense"><i class="fas fa-edit"></i></button>
-          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeleteExpense('${e.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+          <button class="btn-icon" style="color:#d97706" onclick="TenderCareApp.openEditExpenseModal('${safeId}')" title="Edit / Correct Expense"><i class="fas fa-edit"></i></button>
+          <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeleteExpense('${safeId}')" title="Delete"><i class="fas fa-trash"></i></button>
         </td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="empty-cell">No expenses logged yet. Click "Log Expense" above to add an expense entry.</td></tr>`;
@@ -1375,7 +1451,7 @@ const TenderCareApp = (() => {
         { label: "Prior Terms Arrears Recovered", amount: summary.totalArrearsRecovered || 0 },
         { label: "Uniform, Books & Store Sales (Gross)", amount: stockRevenue },
         ...(tutRevenue > 0 ? [{ label: "Tutorial / Stakeholders Revenue — JSS3 (BECE) & SS3 (WAEC)", amount: tutRevenue }] : []),
-        ...feeCats.filter(c => c.id !== "term_fee" && c.id !== "arrears").map(c => ({
+        ...feeCats.filter(c => c.id !== "term_fee" && c.id !== "arrears" && !TenderCareDB.isTuitionCategory(c.id, c.name)).map(c => ({
           label: c.name,
           amount: allPayments.reduce((s, p) => s + getCatAmount(p, c.id), 0)
         })).filter(r => r.amount > 0)
@@ -1396,16 +1472,16 @@ const TenderCareApp = (() => {
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px;margin-bottom:18px">
           <!-- Operating Income (Inflows) -->
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0284c7;padding-bottom:8px;margin-bottom:12px">
-              <span style="font-size:13px;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.4px">
-                <i class="fas fa-arrow-circle-down" style="color:#0284c7"></i> Operating Income (Inflows)
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:12px">
+              <span style="font-size:13px;font-weight:800;color:#0f766e;text-transform:uppercase;letter-spacing:.4px">
+                <i class="fas fa-arrow-circle-down" style="color:#0f766e"></i> Operating Income (Inflows)
               </span>
               <span style="font-size:12px;font-weight:800;color:#15803d">&#8358;${formatAmount(summary.totalRevenue, true)}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px">
               ${incomeRows.map(r => `
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px dotted #e2e8f0">
-                  <span style="color:#334155">${r.label}</span>
+                  <span style="color:#334155">${_escape(r.label)}</span>
                   <span style="font-weight:700;color:#15803d">&#8358;${formatAmount(r.amount, true)}</span>
                 </div>
               `).join("")}
@@ -1427,7 +1503,7 @@ const TenderCareApp = (() => {
             <div style="display:flex;flex-direction:column;gap:8px">
               ${expenseRows.length ? expenseRows.map(r => `
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px dotted #e2e8f0">
-                  <span style="color:#334155">${r.label}</span>
+                  <span style="color:#334155">${_escape(r.label)}</span>
                   <span style="font-weight:700;color:#b91c1c">&#8358;${formatAmount(r.amount, true)}</span>
                 </div>
               `).join("") : '<div style="font-size:12px;color:#64748b;text-align:center;padding:10px 0">Zero expenditures recorded in this period.</div>'}
@@ -1494,7 +1570,7 @@ const TenderCareApp = (() => {
           </div>
           <div style="background:#f8fafc;border-radius:6px;padding:8px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#475569;flex-wrap:wrap;gap:8px;border:1px dashed #cbd5e1">
             <span><i class="fas fa-tag" style="color:#64748b"></i> Direct Section Expenses: <b style="color:#b91c1c">₦${formatAmount(s.directExpenses, true)}</b></span>
-            <span><i class="fas fa-share-alt" style="color:#0284c7"></i> ⅓ Central Overhead Share: <b style="color:#b45309">₦${formatAmount(s.allocatedOverhead, true)}</b></span>
+            <span><i class="fas fa-share-alt" style="color:#0f766e"></i> ⅓ Central Overhead Share: <b style="color:#b45309">₦${formatAmount(s.allocatedOverhead, true)}</b></span>
           </div>
         </div>`;
       }).join("");
@@ -1534,7 +1610,7 @@ const TenderCareApp = (() => {
             <span>General / Central Operations</span>
           </div>
           <div style="display:flex;gap:6px">
-            <span style="font-size:10.5px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:700">Central Treasury</span>
+            <span style="font-size:10.5px;background:#ccfbf1;color:#0f766e;padding:2px 8px;border-radius:10px;font-weight:700">Central Treasury</span>
             <span style="font-size:10.5px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:10px;font-weight:600">Overhead Pool</span>
           </div>
         </div>
@@ -1557,7 +1633,7 @@ const TenderCareApp = (() => {
         </div>
 
         <div style="background:#f8fafc;border-radius:6px;padding:9px 12px;margin-top:10px;border:1px solid #e2e8f0">
-          <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#0369a1;font-weight:700;margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#0f766e;font-weight:700;margin-bottom:6px">
             <i class="fas fa-sitemap"></i> Central Overhead Equal Distribution Policy:
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:6px;font-size:11px;margin-bottom:10px">
@@ -1702,7 +1778,7 @@ const TenderCareApp = (() => {
           <div style="font-size:13px;color:#0f172a">${s.name}</div>
           <div style="font-size:11px;color:#64748b;margin-top:2px"><span class="badge" style="background:#f1f5f9;color:#475569;font-size:10px">${s.category}</span> · ${s.unit}</div>
         </td>
-        <td style="text-align:right;color:#0369a1;font-weight:700">₦${fmt(s.costPrice)}</td>
+        <td style="text-align:right;color:#0f766e;font-weight:700">₦${fmt(s.costPrice)}</td>
         <td style="text-align:right;color:green;font-weight:700">₦${fmt(s.sellingPrice)}</td>
         <td style="text-align:center">${s.openingQty}</td>
         <td style="text-align:center;color:#7c3aed;font-weight:700">+${s.quantityRestocked || 0}</td>
@@ -1717,7 +1793,7 @@ const TenderCareApp = (() => {
         <td><span style="background:${stockStatusBg};color:${stockStatusColor};padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap">${stockStatus}</span></td>
         <td style="text-align:right;font-size:11.5px;color:${profitPerUnit >= 0 ? '#15803d' : '#b91c1c'};font-weight:700">${profitMargin}%</td>
         <td style="white-space:nowrap">
-          <button class="btn-icon" style="color:#0369a1" onclick="TenderCareApp.openSellStockModal('${s.id}')" title="Sell / Dispense Item"><i class="fas fa-shopping-cart"></i></button>
+          <button class="btn-icon" style="color:#0f766e" onclick="TenderCareApp.openSellStockModal('${s.id}')" title="Sell / Dispense Item"><i class="fas fa-shopping-cart"></i></button>
           <button class="btn-icon" style="color:#15803d" onclick="TenderCareApp.openRestockModal('${s.id}')" title="Restock Inventory"><i class="fas fa-plus-circle"></i></button>
           <button class="btn-icon" style="color:#7c3aed" onclick="TenderCareApp.openEditStockModal('${s.id}')" title="Edit Item"><i class="fas fa-edit"></i></button>
           <button class="btn-icon btn-danger" onclick="TenderCareApp.confirmDeleteStock('${s.id}')" title="Delete Item"><i class="fas fa-trash"></i></button>
@@ -1930,7 +2006,10 @@ const TenderCareApp = (() => {
     _setText("profile-total-paid",    "₦" + formatAmount(bal.totalPaidAll, true));
 
     const imgEl = document.getElementById("profile-avatar");
-    if (imgEl) imgEl.src = student.avatar || "https://via.placeholder.com/80";
+    if (imgEl) {
+      const av = String(student.avatar || "").trim();
+      imgEl.src = (av && !av.includes("via.placeholder.com")) ? av : _svgAvatarDataUri(student.firstName, student.lastName, 80);
+    }
 
     // Populate Class Fee Schedule for SSS 3 / JSS 3 in Profile Modal
     const profileScheduleEl = document.getElementById("profile-class-fee-schedule");
@@ -1977,7 +2056,7 @@ const TenderCareApp = (() => {
               </div>
               <div style="display:flex;align-items:center;gap:10px">
                 ${statusBadge}
-                <button type="button" class="btn-sm" style="padding:3px 10px;font-size:11px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="TenderCareApp.closeModal('modal-student-profile'); TenderCareApp.openRecordPayment('${student.id}'); setTimeout(() => TenderCareApp.quickSelectPaymentCategory('${cat.id}'), 100);">${btnLabel}</button>
+                <button type="button" class="btn-sm" style="padding:3px 10px;font-size:11px;background:#0f766e;color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="TenderCareApp.closeModal('modal-student-profile'); TenderCareApp.openRecordPayment('${student.id}'); setTimeout(() => TenderCareApp.quickSelectPaymentCategory('${cat.id}'), 100);">${btnLabel}</button>
               </div>
             </div>`;
         }).join("");
@@ -1985,7 +2064,7 @@ const TenderCareApp = (() => {
         profileScheduleEl.innerHTML = `
           <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <h4 style="font-size:13px;font-weight:700;color:#0369a1;margin:0">
+              <h4 style="font-size:13px;font-weight:700;color:#0f766e;margin:0">
                 <i class="fas fa-tasks mr-1"></i> ${isSS3 ? 'SSS 3 Examination &amp; Logistics Fees Checklist' : 'JSS 3 BECE Examination Fees Checklist'}
               </h4>
               <span style="font-size:11px;color:#64748b">Direct Payment Action</span>
@@ -2012,11 +2091,11 @@ const TenderCareApp = (() => {
             }
           });
           return `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:${isPaid ? '#ecfdf5' : '#f0f9ff'};border:1px solid ${isPaid ? '#a7f3d0' : '#bae6fd'};border-radius:8px;font-size:12.5px;margin-bottom:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:${isPaid ? '#ecfdf5' : '#f0fdfa'};border:1px solid ${isPaid ? '#a7f3d0' : '#99f6e4'};border-radius:8px;font-size:12.5px;margin-bottom:6px">
               <div style="display:flex;align-items:center;gap:8px">
-                <i class="fas ${isPaid ? 'fa-check-circle text-emerald-600' : 'fa-calendar-alt text-sky-500'}" style="color:${isPaid ? '#10b981' : '#0284c7'}"></i>
+                <i class="fas ${isPaid ? 'fa-check-circle text-emerald-600' : 'fa-calendar-alt text-sky-500'}" style="color:${isPaid ? '#10b981' : '#0f766e'}"></i>
                 <div>
-                  <span style="font-weight:700;color:${isPaid ? '#065f46' : '#0369a1'}">${c.id}</span>
+                  <span style="font-weight:700;color:${isPaid ? '#065f46' : '#0f766e'}">${c.id}</span>
                   <span style="color:#64748b;font-size:11px"> — ${c.shortLabel.replace(c.id + ' ', '')} [${c.term}]</span>
                 </div>
               </div>
@@ -2024,18 +2103,18 @@ const TenderCareApp = (() => {
                 <span style="font-weight:700;color:${isPaid ? '#047857' : '#b91c1c'}">
                   ${isPaid ? `✓ Paid (₦${formatAmount(paidAmount, true)})` : 'Pending'}
                 </span>
-                ${isPaid ? '' : `<button type="button" class="btn-sm" style="padding:3px 10px;font-size:11px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="TenderCareApp.closeModal('modal-student-profile'); TenderCareApp.openRecordPayment('${student.id}'); setTimeout(() => TenderCareApp.quickSelectDaycareCycle('${c.id}'), 100);">Pay Now</button>`}
+                ${isPaid ? '' : `<button type="button" class="btn-sm" style="padding:3px 10px;font-size:11px;background:#0f766e;color:#fff;border:none;border-radius:6px;cursor:pointer" onclick="TenderCareApp.closeModal('modal-student-profile'); TenderCareApp.openRecordPayment('${student.id}'); setTimeout(() => TenderCareApp.quickSelectDaycareCycle('${c.id}'), 100);">Pay Now</button>`}
               </div>
             </div>`;
         }).join("");
 
         profileScheduleEl.innerHTML = `
-          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px">
+          <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:12px 14px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <h4 style="font-size:13px;font-weight:700;color:#0369a1;margin:0">
+              <h4 style="font-size:13px;font-weight:700;color:#0f766e;margin:0">
                 <i class="fas fa-calendar-check mr-1"></i> Day Care Monthly Payment Tracker (14 Sep 2026 Resumption)
               </h4>
-              <span style="font-size:11px;color:#0284c7">12-Month Session Billing Cycles</span>
+              <span style="font-size:11px;color:#0f766e">12-Month Session Billing Cycles</span>
             </div>
             ${scheduleItems}
           </div>`;
@@ -2400,13 +2479,13 @@ const TenderCareApp = (() => {
       }).join("");
 
       metaContainer.innerHTML = `
-        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:8px 10px">
-          <label class="form-label" style="color:#0369a1;font-weight:700">📅 Daycare Monthly Billing Cycle <span style="color:red">*</span></label>
-          <select class="form-control pay-item-daycare-month" required style="border-color:#7dd3fc;background:#fff;font-weight:600">
+        <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;padding:8px 10px">
+          <label class="form-label" style="color:#0f766e;font-weight:700">📅 Daycare Monthly Billing Cycle <span style="color:red">*</span></label>
+          <select class="form-control pay-item-daycare-month" required style="border-color:#5eead4;background:#fff;font-weight:600">
             <option value="">— Select Billing Cycle —</option>
             ${optionsHtml}
           </select>
-          <div style="font-size:11px;color:#0369a1;margin-top:4px">
+          <div style="font-size:11px;color:#0f766e;margin-top:4px">
             <i class="fas fa-calendar-check"></i> Resumption cycle: 14th of month to 13th of next month
           </div>
         </div>`;
@@ -2571,10 +2650,10 @@ const TenderCareApp = (() => {
         previewEl.innerHTML = `
           <div><span style="color:#b45309;font-weight:700">₦${formatAmount(arrearsDeducted, true)}</span> to Arrears</div>
           <div><span style="color:green;font-weight:700">₦${formatAmount(termFeePaid, true)}</span> to Term Fees</div>
-          ${otherFees > 0 ? `<div><span style="color:#0284c7;font-weight:700">₦${formatAmount(otherFees, true)}</span> to Other Fees</div>` : ''}
+          ${otherFees > 0 ? `<div><span style="color:#0f766e;font-weight:700">₦${formatAmount(otherFees, true)}</span> to Other Fees</div>` : ''}
         `;
       } else if (totalAmt > 0) {
-        previewEl.innerHTML = `<div><span style="color:#0284c7;font-weight:700">₦${formatAmount(totalAmt, true)}</span> to Other / Non-tuition Fees</div>`;
+        previewEl.innerHTML = `<div><span style="color:#0f766e;font-weight:700">₦${formatAmount(totalAmt, true)}</span> to Other / Non-tuition Fees</div>`;
       } else {
         previewEl.innerHTML = `<span style="color:#64748b">Add fee items and amounts above</span>`;
       }
@@ -2648,7 +2727,7 @@ const TenderCareApp = (() => {
               </div>
               <div style="display:flex;align-items:center;gap:8px">
                 ${statusBadge}
-                <button type="button" class="btn-sm" style="padding:2px 8px;font-size:10.5px;background:#0284c7;color:#fff;border:none;border-radius:5px;cursor:pointer" onclick="TenderCareApp.quickSelectPaymentCategory('${cat.id}')">Select</button>
+                <button type="button" class="btn-sm" style="padding:2px 8px;font-size:10.5px;background:#0f766e;color:#fff;border:none;border-radius:5px;cursor:pointer" onclick="TenderCareApp.quickSelectPaymentCategory('${cat.id}')">Select</button>
               </div>
             </div>`;
         }).join("");
@@ -2656,7 +2735,7 @@ const TenderCareApp = (() => {
         classFeesContainer.innerHTML = `
           <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11.5px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:.5px">
+              <span style="font-size:11.5px;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.5px">
                 <i class="fas fa-clipboard-list mr-1"></i> ${isSS3 ? 'SSS 3 Examination &amp; Logistics Schedule' : 'JSS 3 BECE Fee Schedule'}
               </span>
               <span style="font-size:11px;color:#64748b">Click "Select" to quickly populate</span>
@@ -2685,30 +2764,30 @@ const TenderCareApp = (() => {
             }
           });
           return `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:${isPaid ? '#ecfdf5' : '#fff'};border:1px solid ${isPaid ? '#a7f3d0' : '#e0f2fe'};border-radius:6px;font-size:11.5px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:${isPaid ? '#ecfdf5' : '#fff'};border:1px solid ${isPaid ? '#a7f3d0' : '#ccfbf1'};border-radius:6px;font-size:11.5px">
               <div style="display:flex;align-items:center;gap:6px">
-                <span style="color:${isPaid ? '#059669' : '#0284c7'};font-size:12px"><i class="fas ${isPaid ? 'fa-check-circle' : 'fa-calendar-alt'}"></i></span>
+                <span style="color:${isPaid ? '#059669' : '#0f766e'};font-size:12px"><i class="fas ${isPaid ? 'fa-check-circle' : 'fa-calendar-alt'}"></i></span>
                 <div>
-                  <div style="font-weight:700;color:${isPaid ? '#065f46' : '#0369a1'}">${c.id}</div>
+                  <div style="font-weight:700;color:${isPaid ? '#065f46' : '#0f766e'}">${c.id}</div>
                   <div style="font-size:10px;color:#64748b">${c.shortLabel.replace(c.id + ' ', '')}</div>
                 </div>
               </div>
               <div>
                 ${isPaid
                   ? `<span style="font-weight:700;color:#059669;font-size:11px">✓ Paid</span>`
-                  : `<button type="button" class="btn-sm" style="padding:2px 8px;font-size:10.5px;background:#0284c7;color:#fff;border:none;border-radius:5px;cursor:pointer" onclick="TenderCareApp.quickSelectDaycareCycle('${c.id}')">Pay ${c.id}</button>`
+                  : `<button type="button" class="btn-sm" style="padding:2px 8px;font-size:10.5px;background:#0f766e;color:#fff;border:none;border-radius:5px;cursor:pointer" onclick="TenderCareApp.quickSelectDaycareCycle('${c.id}')">Pay ${c.id}</button>`
                 }
               </div>
             </div>`;
         }).join("");
 
         classFeesContainer.innerHTML = `
-          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+          <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:10px 12px;margin-bottom:8px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11.5px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:.5px">
+              <span style="font-size:11.5px;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.5px">
                 <i class="fas fa-calendar-check mr-1"></i> Day Care Monthly Cycles (14 Sep 2026 Resumption)
               </span>
-              <span style="font-size:11px;color:#0284c7">Click "Pay" to record cycle payment</span>
+              <span style="font-size:11px;color:#0f766e">Click "Pay" to record cycle payment</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
               ${itemsHtml}
@@ -2967,7 +3046,7 @@ const TenderCareApp = (() => {
       </div>
       <div class="form-row">
         <div class="form-group" style="flex:1.5">
-          <label class="form-label" style="font-weight:700;color:#0369a1">
+          <label class="form-label" style="font-weight:700;color:#0f766e">
             <i class="fas fa-wallet"></i> Charge Against Revenue / Account *
           </label>
           <select class="form-control exp-item-section" required onchange="TenderCareApp.updateExpenseItemsSummary()">
@@ -3998,7 +4077,7 @@ const TenderCareApp = (() => {
     const count = _bulkCsvRows.length;
     const total = _bulkCsvRows.reduce((s, r) => s + r.amount, 0);
     showConfirm(
-      `Import <strong>${count} payment records</strong> totalling <strong>₦${formatAmount(total, true)}</strong>?<br><small style="color:#0284c7">This will add these payments to the local database and sync them to Cloud Firestore.</small>`,
+      `Import <strong>${count} payment records</strong> totalling <strong>₦${formatAmount(total, true)}</strong>?<br><small style="color:#0f766e">This will add these payments to the local database and sync them to Cloud Firestore.</small>`,
       async () => {
         let imported = 0;
         let skipped = 0;
@@ -4107,7 +4186,7 @@ const TenderCareApp = (() => {
         const expenseCount = Array.isArray(imported.expenses) ? imported.expenses.length : 0;
 
         showConfirm(
-          `Restore Database Backup?<br><strong>${studentCount} students, ${paymentCount} payments, ${expenseCount} expenses</strong> found in backup file.<br><small style="color:#0284c7">This will safely merge records into local storage and synchronize them with Cloud Firestore.</small>`,
+          `Restore Database Backup?<br><strong>${studentCount} students, ${paymentCount} payments, ${expenseCount} expenses</strong> found in backup file.<br><small style="color:#0f766e">This will safely merge records into local storage and synchronize them with Cloud Firestore.</small>`,
           async () => {
             const db = TenderCareDB.get();
 
@@ -4219,7 +4298,7 @@ const TenderCareApp = (() => {
 
   const SALARY_SECTION_BADGES = {
     primary: "background:#dcfce7;color:#15803d;border:1px solid #86efac",
-    junior: "background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc",
+    junior: "background:#ccfbf1;color:#0f766e;border:1px solid #5eead4",
     senior: "background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe",
     general: "background:#fef3c7;color:#b45309;border:1px solid #fde68a"
   };
@@ -4310,7 +4389,7 @@ const TenderCareApp = (() => {
               </td>
               <td style="font-size:12px;color:var(--gray-600)">${s.phone || "&mdash;"}</td>
               <td style="text-align:center;white-space:nowrap">
-                <button class="btn-icon" style="background:#eff6ff;color:#0284c7" title="Quick Pay Salary" onclick="TenderCareApp.openPaySalaryModal('${s.id}')">
+                <button class="btn-icon" style="background:#eff6ff;color:#0f766e" title="Quick Pay Salary" onclick="TenderCareApp.openPaySalaryModal('${s.id}')">
                   <i class="fas fa-hand-holding-usd"></i>
                 </button>
                 <button class="btn-icon" style="background:#f5f3ff;color:#7c3aed" title="Manage Staff Loan / Log Repayment" onclick="TenderCareApp.openStaffLoanModal('${s.id}')">
@@ -4362,8 +4441,8 @@ const TenderCareApp = (() => {
         label: "Junior College Salaries",
         amount: bySection.junior,
         sub: "&darr; Deducted from Junior Revenue",
-        color: "#0284c7",
-        bg: "#f0f9ff",
+        color: "#0f766e",
+        bg: "#f0fdfa",
         icon: "fas fa-school"
       },
       {
@@ -4435,7 +4514,7 @@ const TenderCareApp = (() => {
     if (!staff) return showAlert("Staff record not found.", "error");
 
     const titleEl = document.getElementById("staff-modal-title");
-    if (titleEl) titleEl.innerHTML = '<i class="fas fa-edit" style="color:#0284c7"></i> Edit Staff Member Profile';
+    if (titleEl) titleEl.innerHTML = '<i class="fas fa-edit" style="color:#0f766e"></i> Edit Staff Member Profile';
     document.getElementById("staff-edit-id").value = staff.id;
     document.getElementById("staff-name").value = staff.name || "";
     document.getElementById("staff-section").value = staff.section || "general";
@@ -4989,7 +5068,7 @@ const TenderCareApp = (() => {
 
       const classBadge = s.tutorialClass === "SS 3"
         ? '<span class="badge" style="background:#ede9fe;color:#6d28d9;font-weight:700">SS 3 (WAEC)</span>'
-        : '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">JSS 3 (BECE)</span>';
+        : '<span class="badge" style="background:#ccfbf1;color:#0f766e;font-weight:700">JSS 3 (BECE)</span>';
 
       const progressBadge = isOwing
         ? `<span style="color:#dc2626;font-weight:700;font-size:11px">${owingMonthsCount} mo pending</span>`
@@ -5115,14 +5194,14 @@ const TenderCareApp = (() => {
 
     tbody.innerHTML = payments.map(p => {
       const catBadge = p.category === "monthly_tuition"
-        ? '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">Monthly Tuition</span>'
+        ? '<span class="badge" style="background:#ccfbf1;color:#0f766e;font-weight:700">Monthly Tuition</span>'
         : p.category === "exam_fee"
           ? '<span class="badge" style="background:#ede9fe;color:#6d28d9;font-weight:700">Exam Fee</span>'
           : '<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:700">Special Levy</span>';
 
       return `
         <tr>
-          <td style="font-family:monospace;font-weight:700;color:#0284c7">${p.receiptNo}</td>
+          <td style="font-family:monospace;font-weight:700;color:#0f766e">${p.receiptNo}</td>
           <td>${p.date}</td>
           <td style="font-weight:700">${p.studentName}</td>
           <td><span class="badge" style="font-size:10px">${p.tutorialClass}</span></td>
@@ -5132,7 +5211,7 @@ const TenderCareApp = (() => {
           <td>${p.paymentMethod}</td>
           <td style="font-family:monospace;font-size:11px;color:var(--gray-600)">${p.reference || '—'}</td>
           <td style="text-align:right">
-            <button class="btn-sm" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 8px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')" title="Print E-Receipt">
+            <button class="btn-sm" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:4px 8px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')" title="Print E-Receipt">
               <i class="fas fa-print"></i>
             </button>
             <button class="btn-sm btn-secondary" style="color:#dc2626;margin-left:4px" onclick="TenderCareApp.deleteTutorialPayment('${p.id}')" title="Delete Payment">
@@ -5491,7 +5570,7 @@ const TenderCareApp = (() => {
         <td style="font-weight:700;color:#059669">₦${formatAmount(p.amount, true)}</td>
         <td>${p.paymentMethod}</td>
         <td>
-          <button class="btn-sm" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 6px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')">
+          <button class="btn-sm" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:2px 6px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')">
             <i class="fas fa-print"></i>
           </button>
         </td>
@@ -5504,7 +5583,7 @@ const TenderCareApp = (() => {
         <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;margin-bottom:18px">
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
             <div style="font-size:10.5px;color:var(--gray-500)">Monthly Fee</div>
-            <div style="font-size:15px;font-weight:800;color:#0284c7;margin-top:2px">₦${formatAmount(bal.monthlyFee, true)}</div>
+            <div style="font-size:15px;font-weight:800;color:#0f766e;margin-top:2px">₦${formatAmount(bal.monthlyFee, true)}</div>
           </div>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
             <div style="font-size:10.5px;color:var(--gray-500)">Months Paid</div>
@@ -5581,14 +5660,14 @@ const TenderCareApp = (() => {
 
     const recentRows = payments.slice(0, 8).map(p => `
       <tr>
-        <td style="font-family:monospace;font-weight:700;color:#0284c7">${p.receiptNo}</td>
+        <td style="font-family:monospace;font-weight:700;color:#0f766e">${p.receiptNo}</td>
         <td>${p.date}</td>
         <td style="font-weight:700">${p.studentName}</td>
         <td><span class="badge" style="font-size:10px">${p.tutorialClass}</span></td>
         <td>${p.categoryName}</td>
         <td style="font-weight:800;color:#059669">₦${formatAmount(p.amount, true)}</td>
         <td style="text-align:right">
-          <button class="btn-sm" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 7px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')">
+          <button class="btn-sm" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 7px" onclick="TenderCareReports.printTutorialReceipt('${p.id}')">
             <i class="fas fa-print"></i>
           </button>
         </td>
@@ -5619,9 +5698,9 @@ const TenderCareApp = (() => {
 
         <!-- 4 Key Inflow Categories -->
         <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;margin-bottom:18px">
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0284c7;border-radius:8px;padding:10px">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:10px">
             <div style="font-size:10.5px;color:var(--gray-500);font-weight:600">Monthly Tuition</div>
-            <div style="font-size:15px;font-weight:800;color:#0284c7;margin-top:2px">₦${formatAmount(summary.monthlyTuitionRevenue, true)}</div>
+            <div style="font-size:15px;font-weight:800;color:#0f766e;margin-top:2px">₦${formatAmount(summary.monthlyTuitionRevenue, true)}</div>
             <div style="font-size:9.5px;color:var(--gray-400)">Oct 2026 onwards</div>
           </div>
 
@@ -5891,6 +5970,8 @@ const TenderCareApp = (() => {
     handleExpenseSubmit,
     loadDashboard,
     loadLearnersTab,
+    setLearnersPage,
+    setLearnersPageSize,
     loadClassHub,
     loadClearanceTab,
     onClearanceSectionChange,

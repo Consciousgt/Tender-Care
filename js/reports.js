@@ -147,7 +147,7 @@ const TenderCareReports = (() => {
         <tr><th colspan="2">Payment Breakdown</th></tr>
         <tr><td>Fee Category</td><td><b>${payment.categoryName}</b></td></tr>
         ${payment.description ? `<tr><td>Description</td><td>${payment.description}</td></tr>` : (payment.details?.description ? `<tr><td>Description</td><td>${payment.details.description}</td></tr>` : "")}
-        ${payment.details?.month ? `<tr><td>Month Covered</td><td style="font-weight:700;color:#0369a1">📅 ${payment.details.month}</td></tr>` : ""}
+        ${payment.details?.month ? `<tr><td>Month Covered</td><td style="font-weight:700;color:#0f766e">📅 ${payment.details.month}</td></tr>` : ""}
         ${arrearsRow}
         <tr class="total"><td>TOTAL AMOUNT PAID</td><td>${currency}${fmt(totalPaid)}</td></tr>
       </table>`;
@@ -157,15 +157,15 @@ const TenderCareReports = (() => {
     <style>
       body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a2e;margin:0;background:#f4f7fb}
       .page{max-width:700px;margin:20px auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 4px 30px rgba(0,90,185,.08)}
-      h1{color:#0080c8;margin:0 0 4px;font-size:22px;letter-spacing:1px}
+      h1{color:#0f766e;margin:0 0 4px;font-size:22px;letter-spacing:1px}
       h2{margin:0;font-size:13px;color:#555;font-weight:400}
-      .header{display:flex;align-items:center;gap:18px;border-bottom:3px solid #0080c8;padding-bottom:16px;margin-bottom:22px}
-      .logo{width:72px;height:72px;background:#0080c8;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:900}
+      .header{display:flex;align-items:center;gap:18px;border-bottom:3px solid #0f766e;padding-bottom:16px;margin-bottom:22px}
+      .logo{width:72px;height:72px;background:#0f766e;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:900}
       table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13.5px}
-      th{background:#0080c8;color:#fff;padding:8px 10px;text-align:left}
+      th{background:#0f766e;color:#fff;padding:8px 10px;text-align:left}
       td{padding:7px 10px;border-bottom:1px solid #e8edf3}
       tr:nth-child(even) td{background:#f7faff}
-      .total td{font-size:15px;font-weight:700;background:#0080c8;color:#fff}
+      .total td{font-size:15px;font-weight:700;background:#0f766e;color:#fff}
       .stamp{text-align:center;margin-top:18px;color:green;font-size:22px;font-weight:900;letter-spacing:3px;border:3px solid green;display:inline-block;padding:6px 28px;border-radius:8px;transform:rotate(-6deg);opacity:.85}
       .footer{text-align:center;font-size:11px;color:#888;margin-top:22px;border-top:1px solid #e8edf3;padding-top:12px}
       @media print{.page{box-shadow:none;margin:0}.no-print{display:none}}
@@ -175,7 +175,7 @@ const TenderCareReports = (() => {
         <div class="logo">${config?.acronym || 'TCS'}</div>
         <div><h1>${school}</h1><h2>${config.motto}</h2><h2>${addr}</h2></div>
       </div>
-      <div style="text-align:center;background:#0080c8;color:#fff;padding:8px;border-radius:8px;margin-bottom:20px;letter-spacing:2px;font-weight:700">
+      <div style="text-align:center;background:#0f766e;color:#fff;padding:8px;border-radius:8px;margin-bottom:20px;letter-spacing:2px;font-weight:700">
         OFFICIAL PAYMENT RECEIPT
       </div>
 
@@ -207,7 +207,7 @@ const TenderCareReports = (() => {
       <div class="footer">
         <p>Official receipt generated from the Tender Care Schools Automated Bursary System.</p>
         <p>Enquiries: ${config.contactEmail} | ${config.phone}</p>
-        <button onclick="window.print()" class="no-print" style="margin-top:12px;padding:10px 28px;background:#0080c8;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Receipt</button>
+        <button onclick="window.print()" class="no-print" style="margin-top:12px;padding:10px 28px;background:#0f766e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Receipt</button>
       </div>
     </div>
     </body></html>`;
@@ -236,7 +236,7 @@ const TenderCareReports = (() => {
     <style>
       body{font-family:'Segoe UI',sans-serif;color:#1a1a2e;background:#f4f7fb;margin:0}
       .page{max-width:840px;margin:20px auto;background:#fff;padding:28px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-      h1{color:#0080c8;margin:0 0 4px;font-size:20px}
+      h1{color:#0f766e;margin:0 0 4px;font-size:20px}
       h2{margin:0 0 16px;font-size:13px;color:#666;font-weight:400}
       .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;font-size:13px}
       .info-item{padding:8px 12px;background:#f7faff;border-radius:6px}
@@ -245,7 +245,7 @@ const TenderCareReports = (() => {
       .bal-card .lbl{font-size:11px;color:#666;text-transform:uppercase;font-weight:600}
       .bal-card .val{font-size:18px;font-weight:800;margin-top:4px}
       table{width:100%;border-collapse:collapse;font-size:13px}
-      th{background:#0080c8;color:#fff;padding:9px 8px;text-align:left}
+      th{background:#0f766e;color:#fff;padding:9px 8px;text-align:left}
       td{padding:8px;border-bottom:1px solid #e8edf3}
       @media print{.page{box-shadow:none;margin:0} .no-print{display:none}}
     </style></head><body>
@@ -288,14 +288,14 @@ const TenderCareReports = (() => {
       <table>
         <tr><th>Receipt No</th><th>Date</th><th>Category</th><th>Amount Paid</th><th>Arrears Deducted</th><th>Term Fee Paid</th><th>Method</th></tr>
         ${rows}
-        <tr style="background:#0080c8;color:#fff;font-weight:700">
+        <tr style="background:#0f766e;color:#fff;font-weight:700">
           <td colspan="3">TOTAL COLLECTED (${payments.length} transactions)</td>
           <td colspan="4">${currency}${bal.totalPaidAll.toLocaleString()}</td>
         </tr>
       </table>
 
       <div style="text-align:center;margin-top:20px">
-        <button onclick="window.print()" class="no-print" style="padding:10px 28px;background:#0080c8;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Statement</button>
+        <button onclick="window.print()" class="no-print" style="padding:10px 28px;background:#0f766e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Statement</button>
       </div>
     </div></body></html>`;
 
@@ -481,7 +481,7 @@ const TenderCareReports = (() => {
         <td style="font-family:monospace;font-weight:700">${p.receiptNo}</td>
         <td>${p.date}</td>
         <td><b>${p.studentName}</b></td>
-        <td><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-size:11.5px;font-weight:600">${p.studentClass}</span></td>
+        <td><span style="background:#ccfbf1;color:#0f766e;padding:2px 6px;border-radius:4px;font-size:11.5px;font-weight:600">${p.studentClass}</span></td>
         <td><b>${catDisplay}</b></td>
         <td style="font-size:12px;color:#475569">${descDisplay}</td>
         <td style="color:#15803d;font-weight:700;text-align:right">${currency}${fmt(amt)}</td>
@@ -494,16 +494,16 @@ const TenderCareReports = (() => {
     <style>
       body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a2e;margin:0;background:#f4f7fb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .page{max-width:1050px;margin:20px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-      h1{color:#0080c8;margin:0 0 4px;font-size:20px;font-weight:800}
+      h1{color:#0f766e;margin:0 0 4px;font-size:20px;font-weight:800}
       .sub{margin:0 0 16px;font-size:12.5px;color:#475569;display:flex;gap:12px;flex-wrap:wrap}
       .sub span{background:#f1f5f9;padding:4px 10px;border-radius:6px;border:1px solid #e2e8f0}
       .sub span b{color:#0f172a}
       table{width:100%;border-collapse:collapse;font-size:12.5px}
-      th{background:#0080c8;color:#fff;padding:9px 10px;text-align:left;white-space:nowrap}
+      th{background:#0f766e;color:#fff;padding:9px 10px;text-align:left;white-space:nowrap}
       th:nth-child(7){text-align:right}
       td{padding:8px 10px;border-bottom:1px solid #e8edf3}
       tr:nth-child(even) td{background:#f8fafc}
-      .total-row td{font-size:14px;font-weight:800;background:#0080c8;color:#fff}
+      .total-row td{font-size:14px;font-weight:800;background:#0f766e;color:#fff}
       .total-row td:nth-child(2){text-align:right}
       .footer{text-align:center;font-size:11px;color:#888;margin-top:20px;border-top:1px solid #e8edf3;padding-top:12px}
       @media print{.page{box-shadow:none;margin:0;max-width:100%;border-radius:0} .no-print{display:none}}
@@ -544,7 +544,7 @@ const TenderCareReports = (() => {
       </table>
       <div class="footer">
         <p>${addr} | ${config.contactEmail || ''} | ${config.phone || ''}</p>
-        <button onclick="window.print()" class="no-print" style="margin-top:12px;padding:9px 26px;background:#0080c8;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Ledger</button>
+        <button onclick="window.print()" class="no-print" style="margin-top:12px;padding:9px 26px;background:#0f766e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Ledger</button>
       </div>
     </div></body></html>`;
 
@@ -599,7 +599,7 @@ const TenderCareReports = (() => {
         <td style="color:#b91c1c;text-align:right">${currency}${fmt(genSummary.totalExpenses)}</td>
         <td style="color:#64748b;text-align:right">(${currency}${fmt(genSummary.totalExpenses)} spread)</td>
         <td style="color:#dc2626;text-align:right;font-weight:700">${currency}${fmt(genSummary.totalExpenses)}</td>
-        <td style="color:#0284c7;text-align:right;font-weight:800">${currency}${fmt(genSummary.netProfit)}</td>
+        <td style="color:#0f766e;text-align:right;font-weight:800">${currency}${fmt(genSummary.netProfit)}</td>
       </tr>`;
     }
 
@@ -613,8 +613,8 @@ const TenderCareReports = (() => {
       *{margin:0;padding:0;box-sizing:border-box}
       body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a2e;background:#f4f7fb}
       .page{max-width:960px;margin:20px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-      .header{border-bottom:3px solid #0080c8;padding-bottom:14px;margin-bottom:20px}
-      .header h1{color:#0080c8;font-size:22px;font-weight:800;letter-spacing:.3px}
+      .header{border-bottom:3px solid #0f766e;padding-bottom:14px;margin-bottom:20px}
+      .header h1{color:#0f766e;font-size:22px;font-weight:800;letter-spacing:.3px}
       .header h2{font-size:13px;color:#64748b;font-weight:400;margin-top:4px}
       .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
       .card{padding:14px 16px;border-radius:10px;text-align:center}
@@ -622,7 +622,7 @@ const TenderCareReports = (() => {
       .card .amount{font-size:18px;font-weight:800}
       .green{background:#f0fdf4;border:1px solid #86efac;color:#15803d}
       .red{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c}
-      .blue{background:#f0f9ff;border:1px solid #7dd3fc;color:#0284c7}
+      .blue{background:#f0fdfa;border:1px solid #5eead4;color:#0f766e}
       .amber{background:#fffbeb;border:1px solid #fde68a;color:#b45309}
       .purple{background:#faf5ff;border:1px solid #d8b4fe;color:#7c3aed}
       .policy-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;font-size:11.5px;color:#166534;margin-bottom:18px;line-height:1.5}
@@ -630,7 +630,7 @@ const TenderCareReports = (() => {
       th{background:#0f172a;color:#fff;padding:10px 10px;text-align:right;font-size:11.5px;letter-spacing:.3px}
       th:first-child{text-align:left}
       td{padding:9px 10px;border-bottom:1px solid #e8edf3;vertical-align:middle}
-      .foot-row{background:#0080c8!important;color:#fff}
+      .foot-row{background:#0f766e!important;color:#fff}
       .foot-row td{color:#fff;font-size:13px;font-weight:800;padding:12px 10px;border:none}
       .footer{text-align:center;font-size:11px;color:#888;margin-top:22px;border-top:1px solid #e8edf3;padding-top:12px}
       @media print{.page{box-shadow:none;margin:0;padding:16px}.no-print{display:none}}
@@ -699,7 +699,7 @@ const TenderCareReports = (() => {
 
       <div class="footer">
         <p>${config.motto ? `“${config.motto}” &nbsp;|&nbsp; ` : ''}${addr} &nbsp;|&nbsp; Admin Contact: ${config.contactPhone || '0800-000-0000'}</p>
-        <button onclick="window.print()" class="no-print" style="margin-top:10px;padding:8px 24px;background:#0080c8;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Statement / PDF</button>
+        <button onclick="window.print()" class="no-print" style="margin-top:10px;padding:8px 24px;background:#0f766e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600">🖨 Print Statement / PDF</button>
       </div>
     </div></body></html>`;
     printHtmlDocument(html, "Financial Overview Report");
@@ -875,7 +875,7 @@ const TenderCareReports = (() => {
           grandTotal += rowTotal;
           secTotal += rowTotal;
           if (rowTotal > 0 || (classFilter && classFilter !== 'All')) {
-            secRows += `<tr><td style="font-weight:600;padding:7px 10px;color:#0f172a">${cls}</td>${cells}<td style="font-weight:800;color:#0080c8;text-align:right">₦${fmt(rowTotal)}</td></tr>`;
+            secRows += `<tr><td style="font-weight:600;padding:7px 10px;color:#0f172a">${cls}</td>${cells}<td style="font-weight:800;color:#0f766e;text-align:right">₦${fmt(rowTotal)}</td></tr>`;
           }
         });
 
@@ -904,7 +904,7 @@ const TenderCareReports = (() => {
             <td style="font-family:monospace;font-weight:700">${p.receiptNo}</td>
             <td>${p.date}</td>
             <td><b>${p.studentName}</b></td>
-            <td><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600">${p.studentClass}</span></td>
+            <td><span style="background:#ccfbf1;color:#0f766e;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600">${p.studentClass}</span></td>
             <td>${matchingItem?.categoryName || p.categoryName}</td>
             <td style="font-size:11.5px;color:#475569">${desc}</td>
             <td style="text-align:right;color:#15803d;font-weight:700">₦${fmt(amt)}</td>
@@ -923,7 +923,7 @@ const TenderCareReports = (() => {
             <td style="font-family:monospace;font-weight:700">${p.receiptNo}</td>
             <td>${p.date}</td>
             <td><b>${p.studentName}</b></td>
-            <td><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600">${p.studentClass}</span></td>
+            <td><span style="background:#ccfbf1;color:#0f766e;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600">${p.studentClass}</span></td>
             <td>${catDisplay}</td>
             <td style="font-size:11.5px;color:#475569">${desc}</td>
             <td style="text-align:right;color:#15803d;font-weight:700">₦${fmt(p.amount)}</td>
@@ -982,7 +982,7 @@ const TenderCareReports = (() => {
             font-weight: 600;
           }
           .btn-print {
-            background: #0080c8;
+            background: #0f766e;
             color: #fff;
             border: none;
             padding: 8px 20px;
@@ -999,14 +999,14 @@ const TenderCareReports = (() => {
             display: flex;
             align-items: center;
             gap: 16px;
-            border-bottom: 2px solid #0080c8;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 14px;
             margin-bottom: 16px;
           }
           .logo {
             width: 52px;
             height: 52px;
-            background: #0080c8;
+            background: #0f766e;
             color: #fff;
             border-radius: 50%;
             display: flex;
@@ -1015,7 +1015,7 @@ const TenderCareReports = (() => {
             font-weight: 900;
             font-size: 20px;
           }
-          h1 { margin: 0 0 4px; color: #0080c8; font-size: 21px; }
+          h1 { margin: 0 0 4px; color: #0f766e; font-size: 21px; }
           .school-sub { margin: 0; font-size: 12px; color: #64748b; }
           .meta-band {
             background: #f8fafc;
@@ -1035,7 +1035,7 @@ const TenderCareReports = (() => {
             font-weight: 700;
             color: #0f172a;
             margin: 24px 0 10px;
-            border-bottom: 2px solid #0080c8;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 5px;
             display: flex;
             justify-content: space-between;
@@ -1053,7 +1053,7 @@ const TenderCareReports = (() => {
             min-width: 700px;
           }
           th {
-            background: #0080c8;
+            background: #0f766e;
             color: #fff;
             padding: 9px 10px;
             text-align: left;
@@ -1070,7 +1070,7 @@ const TenderCareReports = (() => {
           .total-row td {
             font-size: 13px;
             font-weight: 800;
-            background: #0080c8;
+            background: #0f766e;
             color: #fff;
             text-align: right;
           }
@@ -1126,7 +1126,7 @@ const TenderCareReports = (() => {
 
           <div class="section-title">
             <span>1. Class vs Fee Category Breakdown Matrix</span>
-            <span style="font-size:12px;font-weight:600;color:#0080c8">Total: ₦${fmt(grandTotal)}</span>
+            <span style="font-size:12px;font-weight:600;color:#0f766e">Total: ₦${fmt(grandTotal)}</span>
           </div>
           <div class="table-responsive">
             <table>
@@ -1394,7 +1394,7 @@ const TenderCareReports = (() => {
           gap: 10px;
         }
         .btn-print {
-          background: #0080c8;
+          background: #0f766e;
           color: #fff;
           border: none;
           padding: 8px 20px;
@@ -1453,7 +1453,7 @@ const TenderCareReports = (() => {
         .exam-pass {
           height: 63.5mm;
           max-height: 64mm;
-          border: 1.8px solid #0080c8;
+          border: 1.8px solid #0f766e;
           border-radius: 6px;
           padding: 3.2mm 4.5mm;
           background: #ffffff;
@@ -1472,7 +1472,7 @@ const TenderCareReports = (() => {
           left: 10%;
           font-size: 28pt;
           font-weight: 900;
-          color: rgba(0, 128, 200, 0.04);
+          color: rgba(15, 118, 110, 0.04);
           transform: rotate(-10deg);
           pointer-events: none;
           z-index: 0;
@@ -1497,7 +1497,7 @@ const TenderCareReports = (() => {
         .pass-logo {
           width: 26px;
           height: 26px;
-          background: #0080c8;
+          background: #0f766e;
           color: #fff;
           font-weight: 900;
           font-size: 13px;
@@ -1523,7 +1523,7 @@ const TenderCareReports = (() => {
           text-align: right;
         }
         .pass-badge {
-          background: #0080c8;
+          background: #0f766e;
           color: #fff;
           font-size: 10px;
           font-weight: 800;
@@ -1581,7 +1581,7 @@ const TenderCareReports = (() => {
         .name-val {
           font-size: 13px;
           font-weight: 900;
-          color: #0080c8;
+          color: #0f766e;
           letter-spacing: 0.3px;
         }
         .reg-val {
@@ -1590,8 +1590,8 @@ const TenderCareReports = (() => {
           font-size: 11px;
         }
         .class-val {
-          color: #0369a1;
-          background: #e0f2fe;
+          color: #0f766e;
+          background: #ccfbf1;
           padding: 2px 6px;
           border-radius: 4px;
           font-size: 10px;
@@ -2171,8 +2171,8 @@ const TenderCareReports = (() => {
           font-size: 10px;
         }
         .class-val {
-          color: #0369a1;
-          background: #e0f2fe;
+          color: #0f766e;
+          background: #ccfbf1;
           padding: 1.5px 5px;
           border-radius: 3px;
           font-size: 9px;
@@ -2392,7 +2392,7 @@ const TenderCareReports = (() => {
         <td style="font-weight:600">${e.description || ''}</td>
         <td><span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:12px;font-size:11px;white-space:nowrap">${e.category || ''}</span></td>
         <td style="font-size:11.5px;color:#475569">${accountLabel(e)}</td>
-        <td><span style="background:#e0f2fe;color:#0369a1;padding:2px 7px;border-radius:10px;font-size:11px">${periodLabel(e.period)}</span></td>
+        <td><span style="background:#ccfbf1;color:#0f766e;padding:2px 7px;border-radius:10px;font-size:11px">${periodLabel(e.period)}</span></td>
         <td style="text-align:right;font-weight:700;color:#dc2626">₦${fmt(e.amount)}</td>
         <td style="font-size:11px;color:#64748b">${e.recordedBy || ''}</td>
       </tr>`).join('');
@@ -2612,13 +2612,13 @@ const TenderCareReports = (() => {
 
       classSectionsHtml += `
         <div class="class-block" style="page-break-after:always;margin-bottom:32px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;border-bottom:2px solid #0284c7;padding-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;border-bottom:2px solid #0f766e;padding-bottom:8px">
             <div>
-              <h2 style="font-size:18px;font-weight:800;color:#0369a1;margin:0">Class: ${cls}</h2>
+              <h2 style="font-size:18px;font-weight:800;color:#0f766e;margin:0">Class: ${cls}</h2>
               <div style="font-size:12px;color:#64748b;margin-top:2px">Section: ${section} &bull; Academic Session: ${session} &bull; Term: ${term}</div>
             </div>
             <div style="display:flex;gap:12px;font-size:12px">
-              <div style="background:#f0f9ff;border:1px solid #bae6fd;padding:6px 12px;border-radius:8px">
+              <div style="background:#f0fdfa;border:1px solid #99f6e4;padding:6px 12px;border-radius:8px">
                 <b>Enrolled:</b> ${students.length} Learners
               </div>
               <div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 12px;border-radius:8px">
@@ -2696,25 +2696,25 @@ const TenderCareReports = (() => {
 <body>
   <div class="sheet">
     <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;background:#f8fafc;padding:12px 18px;border-radius:8px;border:1px solid #e2e8f0">
-      <div style="font-weight:700;font-size:14px;color:#0284c7">
+      <div style="font-weight:700;font-size:14px;color:#0f766e">
         🖨️ Ready to Print / Save as PDF — ${className}
       </div>
-      <button onclick="window.print()" style="background:#0284c7;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer">
+      <button onclick="window.print()" style="background:#0f766e;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer">
         Print Sheet
       </button>
     </div>
 
     <!-- Main Header -->
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px">
       <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:52px;height:52px;background:linear-gradient(135deg,#0284c7,#0369a1);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">${config?.acronym || 'TCS'}</div>
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#0f766e,#0f766e);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px">${config?.acronym || 'TCS'}</div>
         <div>
-          <h1 style="font-size:22px;font-weight:900;color:#0c4a6e;letter-spacing:-.5px">${school}</h1>
+          <h1 style="font-size:22px;font-weight:900;color:#134e4a;letter-spacing:-.5px">${school}</h1>
           <div style="font-size:12px;color:#64748b">${motto} &bull; ${addr} &bull; Tel: ${phone}</div>
         </div>
       </div>
       <div style="text-align:right">
-        <div style="font-size:15px;font-weight:800;color:#0284c7">OFFICIAL CLASS REGISTER &amp; FEE SHEET</div>
+        <div style="font-size:15px;font-weight:800;color:#0f766e">OFFICIAL CLASS REGISTER &amp; FEE SHEET</div>
         <div style="font-size:12px;color:#64748b">Printed on ${printDate}</div>
       </div>
     </div>
@@ -2779,7 +2779,7 @@ const TenderCareReports = (() => {
         <td style="text-align:center;color:#64748b;font-weight:600;padding:6px">${idx + 1}</td>
         <td style="font-weight:700;color:#0f172a;padding:6px 8px">${item.student.regNo || '—'}</td>
         <td style="font-weight:600;padding:6px 8px">${item.student.firstName} ${item.student.lastName}</td>
-        <td style="padding:6px 8px;color:#0369a1;font-weight:600">${item.student.currentClass}</td>
+        <td style="padding:6px 8px;color:#0f766e;font-weight:600">${item.student.currentClass}</td>
         <td style="text-align:center;padding:6px">${item.student.gender || '—'}</td>
         <td style="text-align:right;padding:6px 8px">₦${fmt(item.balance.termFeeExpected)}</td>
         <td style="text-align:right;color:#059669;font-weight:700;padding:6px 8px">₦${fmt(item.balance.totalPaidAll)}</td>
@@ -2949,7 +2949,7 @@ const TenderCareReports = (() => {
         <td style="text-align:center;color:#64748b;font-weight:600;padding:6px">${idx + 1}</td>
         <td style="font-weight:700;color:#0f172a;padding:6px 8px">${item.student.regNo || '—'}</td>
         <td style="font-weight:700;color:#1e293b;padding:6px 8px">${item.student.firstName} ${item.student.lastName}</td>
-        <td style="padding:6px 8px;color:#0369a1;font-weight:600">${item.student.currentClass}</td>
+        <td style="padding:6px 8px;color:#0f766e;font-weight:600">${item.student.currentClass}</td>
         <td style="text-align:right;padding:6px 8px">₦${fmt(item.balance.termFeeExpected)}</td>
         <td style="text-align:right;color:#059669;font-weight:600;padding:6px 8px">₦${fmt(item.balance.totalPaidAll)}</td>
         <td style="text-align:right;color:${item.balance.arrearsBalance > 0 ? '#b45309' : '#64748b'};font-weight:${item.balance.arrearsBalance > 0 ? '700' : '400'};padding:6px 8px">
@@ -3175,14 +3175,14 @@ const TenderCareReports = (() => {
 
     const SECTION_COLORS = {
       primary: "#dcfce7",
-      junior: "#e0f2fe",
+      junior: "#ccfbf1",
       senior: "#f3e8ff",
       general: "#fef3c7"
     };
 
     const SECTION_TEXT_COLORS = {
       primary: "#14532d",
-      junior: "#0c4a6e",
+      junior: "#134e4a",
       senior: "#581c87",
       general: "#78350f"
     };
@@ -3393,7 +3393,7 @@ const TenderCareReports = (() => {
     }
     .excel-title .sub-note {
       font-size: 9.5px;
-      color: #0369a1;
+      color: #0f766e;
       font-weight: 600;
       margin-top: 2px;
     }
@@ -3484,7 +3484,7 @@ const TenderCareReports = (() => {
       border-bottom: 1.5px solid #475569;
     }
     tr.subtotal-primary td { background: #dcfce7; color: #14532d; }
-    tr.subtotal-junior td  { background: #e0f2fe; color: #0c4a6e; }
+    tr.subtotal-junior td  { background: #ccfbf1; color: #134e4a; }
     tr.subtotal-senior td  { background: #f3e8ff; color: #581c87; }
     tr.subtotal-general td { background: #fef3c7; color: #78350f; }
 
@@ -4239,7 +4239,7 @@ const TenderCareReports = (() => {
       + '}'
       + '.inv-sch-contacts {'
       + '  font-size: 7px;'
-      + '  color: #0369a1;'
+      + '  color: #0f766e;'
       + '  font-weight: 600;'
       + '  margin-top: 1px;'
       + '}'
@@ -4309,7 +4309,7 @@ const TenderCareReports = (() => {
       + '.st-lbl { color: #64748b; font-weight: 700; width: 62px; flex-shrink: 0; font-size: 7.5px; }'
       + '.st-val { color: #0f172a; font-weight: 600; flex: 1; }'
       + '.st-val.name { font-weight: 800; color: #0b2b48; font-size: 8.5px; }'
-      + '.st-val.reg { font-family: monospace; font-weight: 700; color: #0369a1; }'
+      + '.st-val.reg { font-family: monospace; font-weight: 700; color: #0f766e; }'
       + '.st-val.cls { font-weight: 700; color: #15803d; }'
 
       + '/* Fee Particulars Table */'
@@ -4465,7 +4465,7 @@ const TenderCareReports = (() => {
       + '  box-sizing: border-box;'
       + '}'
       + '.stamp-txt-top { font-size: 5.5px; font-weight: 800; letter-spacing: 0.3px; }'
-      + '.stamp-seal-badge { font-size: 6.5px; font-weight: 900; line-height: 1.1; margin: 1px 0; color: #0369a1; }'
+      + '.stamp-seal-badge { font-size: 6.5px; font-weight: 900; line-height: 1.1; margin: 1px 0; color: #0f766e; }'
       + '.stamp-txt-btm { font-size: 5px; font-weight: 700; color: #64748b; }'
 
       + '/* Footer Brand */'
@@ -4574,11 +4574,11 @@ const TenderCareReports = (() => {
       +'<div><div style="font-size:21px;font-weight:900">'+sName+'</div><div style="display:inline-block;background:#fef3c7;color:#b45309;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:12px;margin-top:4px">\u2728 TUTORIAL DIVISION &bull; BECE &amp; WAEC PREP</div>'
       +'<div style="font-size:11px;color:#64748b;margin-top:4px">'+(config.address||'')+'<br>\uD83D\uDCDE '+(config.phone||'')+' &bull; \u2709 '+(config.contactEmail||'')+'</div></div>'
       +'<div style="text-align:right"><div style="font-size:15px;font-weight:800;text-transform:uppercase">Official E-Receipt</div>'
-      +'<div style="font-family:monospace;font-size:14px;font-weight:700;color:#0284c7;margin-top:4px">'+payment.receiptNo+'</div>'
+      +'<div style="font-family:monospace;font-size:14px;font-weight:700;color:#0f766e;margin-top:4px">'+payment.receiptNo+'</div>'
       +'<div style="font-size:11px;color:#64748b;margin-top:4px">Date: <b>'+pDate+'</b></div><div style="font-size:10.5px;color:#94a3b8">Session 2026/2027</div></div></div>'
       +'<table style="width:100%;border-collapse:collapse">'
       +'<tr><td style="padding:9px 12px;color:#64748b;width:160px;border-bottom:1px solid #e2e8f0">Learner Name:</td><td style="padding:9px 12px;font-weight:800;font-size:14px;border-bottom:1px solid #e2e8f0">'+payment.studentName+'</td></tr>'
-      +'<tr><td style="padding:9px 12px;color:#64748b;border-bottom:1px solid #e2e8f0">Tutorial Class:</td><td style="padding:9px 12px;border-bottom:1px solid #e2e8f0"><b style="color:#0284c7">'+((payment.className||payment.tutorialClass)||'')+'</b>'+(student&&student.schoolAttended?' &bull; Regular School: '+student.schoolAttended:'')+'</td></tr>'
+      +'<tr><td style="padding:9px 12px;color:#64748b;border-bottom:1px solid #e2e8f0">Tutorial Class:</td><td style="padding:9px 12px;border-bottom:1px solid #e2e8f0"><b style="color:#0f766e">'+((payment.className||payment.tutorialClass)||'')+'</b>'+(student&&student.schoolAttended?' &bull; Regular School: '+student.schoolAttended:'')+'</td></tr>'
       +'<tr><td style="padding:9px 12px;color:#64748b;border-bottom:1px solid #e2e8f0">Category:</td><td style="padding:9px 12px;border-bottom:1px solid #e2e8f0"><b>'+purposeText+'</b></td></tr>'
       +'<tr><td style="padding:9px 12px;color:#64748b;border-bottom:1px solid #e2e8f0">Method:</td><td style="padding:9px 12px;border-bottom:1px solid #e2e8f0">'+payment.paymentMethod+(payment.reference?' (Ref: <b>'+payment.reference+'</b>)':'')+ '</td></tr>'
       +'<tr><td style="padding:9px 12px;font-weight:800;border-bottom:1px solid #e2e8f0">AMOUNT PAID:</td><td style="padding:9px 12px;font-size:18px;font-weight:900;color:#059669;border-bottom:1px solid #e2e8f0">'+cur+fmt(payment.amount)+'</td></tr>'
@@ -4603,7 +4603,7 @@ const TenderCareReports = (() => {
     var fmt=function(n){return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});};
     var cur=config.currency||'\u20a6';
     var rows=payments.map(function(p,i){
-      return '<tr><td>'+(i+1)+'</td><td style="font-family:monospace;font-weight:700;color:#0284c7">'+p.receiptNo+'</td><td>'+p.date+'</td><td>'+p.categoryName+'</td><td>'+(p.month?p.month.toUpperCase():'\u2014')+'</td><td>'+p.paymentMethod+'</td><td style="text-align:right;font-weight:700;color:#059669">'+cur+fmt(p.amount)+'</td></tr>';
+      return '<tr><td>'+(i+1)+'</td><td style="font-family:monospace;font-weight:700;color:#0f766e">'+p.receiptNo+'</td><td>'+p.date+'</td><td>'+p.categoryName+'</td><td>'+(p.month?p.month.toUpperCase():'\u2014')+'</td><td>'+p.paymentMethod+'</td><td style="text-align:right;font-weight:700;color:#059669">'+cur+fmt(p.amount)+'</td></tr>';
     }).join('');
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tutorial Statement</title>'
       +'<style>body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:25px;background:#fff;font-size:13px}'
@@ -4613,10 +4613,10 @@ const TenderCareReports = (() => {
       +'th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}'
       +'th{background:#f1f5f9;font-weight:700}'
       +'@media print{.np{display:none!important}}</style></head><body>'
-      +'<div class="np" style="display:flex;justify-content:space-between;margin-bottom:16px"><button onclick="window.print()" style="background:#0284c7;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">\uD83D\uDDA8 Print</button><button onclick="window.close()" style="background:#64748b;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Close</button></div>'
-      +'<div style="border-bottom:2px solid #f59e0b;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between"><div><div style="font-size:22px;font-weight:900">'+config.schoolName+'</div><div style="background:#fef3c7;color:#b45309;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:4px;display:inline-block">TUTORIAL DIVISION \u2014 LEARNER ACCOUNT STATEMENT</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+(config.address||'')+' &bull; '+(config.phone||'')+'</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:800;color:#0284c7">'+student.regNo+'</div><div style="font-size:11px;color:#64748b">Generated: '+new Date().toLocaleDateString('en-GB')+'</div></div></div>'
-      +'<div style="background:#f1f5f9;padding:12px 16px;border-radius:8px;margin-bottom:18px"><b style="font-size:15px">'+student.firstName+' '+student.lastName+'</b> &bull; <span style="color:#0284c7;font-weight:700">'+student.className+'</span> &bull; Parent: <b>'+(student.parentName||'N/A')+'</b> ('+(student.parentPhone||student.phone||'N/A')+')</div>'
-      +'<div class="sg"><div class="sb"><div style="font-size:11px;color:#64748b">Monthly Fee</div><div style="font-size:16px;font-weight:800;color:#0284c7;margin-top:4px">'+cur+fmt(balInfo.monthlyFee)+'</div></div>'
+      +'<div class="np" style="display:flex;justify-content:space-between;margin-bottom:16px"><button onclick="window.print()" style="background:#0f766e;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">\uD83D\uDDA8 Print</button><button onclick="window.close()" style="background:#64748b;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Close</button></div>'
+      +'<div style="border-bottom:2px solid #f59e0b;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between"><div><div style="font-size:22px;font-weight:900">'+config.schoolName+'</div><div style="background:#fef3c7;color:#b45309;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:4px;display:inline-block">TUTORIAL DIVISION \u2014 LEARNER ACCOUNT STATEMENT</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+(config.address||'')+' &bull; '+(config.phone||'')+'</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:800;color:#0f766e">'+student.regNo+'</div><div style="font-size:11px;color:#64748b">Generated: '+new Date().toLocaleDateString('en-GB')+'</div></div></div>'
+      +'<div style="background:#f1f5f9;padding:12px 16px;border-radius:8px;margin-bottom:18px"><b style="font-size:15px">'+student.firstName+' '+student.lastName+'</b> &bull; <span style="color:#0f766e;font-weight:700">'+student.className+'</span> &bull; Parent: <b>'+(student.parentName||'N/A')+'</b> ('+(student.parentPhone||student.phone||'N/A')+')</div>'
+      +'<div class="sg"><div class="sb"><div style="font-size:11px;color:#64748b">Monthly Fee</div><div style="font-size:16px;font-weight:800;color:#0f766e;margin-top:4px">'+cur+fmt(balInfo.monthlyFee)+'</div></div>'
       +'<div class="sb"><div style="font-size:11px;color:#64748b">Total Billed</div><div style="font-size:16px;font-weight:800;margin-top:4px">'+cur+fmt(balInfo.totalMonthlyBilled)+'</div></div>'
       +'<div class="sb"><div style="font-size:11px;color:#64748b">Total Paid</div><div style="font-size:16px;font-weight:800;color:#059669;margin-top:4px">'+cur+fmt(balInfo.totalPaid)+'</div></div>'
       +'<div class="sb"><div style="font-size:11px;color:#64748b">Balance Due</div><div style="font-size:16px;font-weight:800;color:'+(balInfo.totalMonthlyDue>0?'#dc2626':'#16a34a')+';margin-top:4px">'+cur+fmt(balInfo.totalMonthlyDue)+'</div></div></div>'
@@ -4640,7 +4640,7 @@ const TenderCareReports = (() => {
     }).join('');
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tutorial Monthly Roster</title>'
       +'<style>body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:25px;background:#fff;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}th{background:#f1f5f9;font-weight:700;font-size:11px}@media print{.np{display:none!important}}</style></head><body>'
-      +'<div class="np" style="display:flex;justify-content:space-between;margin-bottom:16px"><button onclick="window.print()" style="background:#0284c7;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">\uD83D\uDDA8 Print</button><button onclick="window.close()" style="background:#64748b;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Close</button></div>'
+      +'<div class="np" style="display:flex;justify-content:space-between;margin-bottom:16px"><button onclick="window.print()" style="background:#0f766e;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">\uD83D\uDDA8 Print</button><button onclick="window.close()" style="background:#64748b;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Close</button></div>'
       +'<div style="border-bottom:2px solid #f59e0b;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between"><div><h2 style="margin:0;font-size:18px">'+config.schoolName+' &bull; Tutorial Directorate</h2><p style="margin:2px 0 0;font-size:11px;color:#64748b">Official Monthly Tuition Status Roster &bull; JSS 3 (BECE) &amp; SS 3 (WAEC) &bull; Session 2026/2027</p></div><div style="text-align:right;font-size:11px;color:#64748b">Generated: '+new Date().toLocaleDateString('en-GB')+'<br>Active: '+students.length+'</div></div>'
       +'<table><thead><tr><th>#</th><th>Reg No</th><th>Name</th><th>Class</th><th style="text-align:right">Monthly Fee</th><th>Months Paid</th><th>Pending</th><th style="text-align:right">Total Due</th><th>Contact</th></tr></thead><tbody>'
       +(rows||'<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px">No tutorial learners registered yet.</td></tr>')+ '</tbody></table>'
@@ -4664,7 +4664,7 @@ const TenderCareReports = (() => {
       return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;text-align:center"><div style="font-size:10px;color:#64748b;font-weight:600">'+m.shortLabel+'</div><div style="font-size:12.5px;font-weight:800;color:'+(rev>0?'#059669':'#94a3b8')+';margin-top:2px">'+cur+fmt(rev)+'</div></div>';
     }).join('');
     var pRows=payments.slice(0,50).map(function(p,i){
-      return '<tr><td>'+(i+1)+'</td><td style="font-family:monospace;font-weight:700;color:#0284c7">'+p.receiptNo+'</td><td>'+p.date+'</td><td style="font-weight:600">'+p.studentName+'</td><td>'+(p.className||p.tutorialClass)+'</td><td>'+p.categoryName+'</td><td>'+p.paymentMethod+'</td><td style="text-align:right;font-weight:700;color:#059669">'+cur+fmt(p.amount)+'</td></tr>';
+      return '<tr><td>'+(i+1)+'</td><td style="font-family:monospace;font-weight:700;color:#0f766e">'+p.receiptNo+'</td><td>'+p.date+'</td><td style="font-weight:600">'+p.studentName+'</td><td>'+(p.className||p.tutorialClass)+'</td><td>'+p.categoryName+'</td><td>'+p.paymentMethod+'</td><td style="text-align:right;font-weight:700;color:#059669">'+cur+fmt(p.amount)+'</td></tr>';
     }).join('');
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stakeholders Revenue Report</title>'
       +'<style>body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:25px;background:#fff;font-size:12px}'
@@ -4677,7 +4677,7 @@ const TenderCareReports = (() => {
       +'@media print{.np{display:none!important}}</style></head><body>'
       +'<div class="np" style="display:flex;justify-content:space-between;margin-bottom:14px"><button onclick="window.print()" style="background:#059669;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">\uD83D\uDDA8 Print</button><button onclick="window.close()" style="background:#64748b;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Close</button></div>'
       +'<div style="border-bottom:2px solid #b45309;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between"><div><h2 style="margin:0;font-size:18px">'+config.schoolName+'</h2><div style="font-size:12px;font-weight:800;color:#b45309">STAKEHOLDERS REVENUE PORTFOLIO &bull; TUTORIAL DIVISION</div><div style="font-size:11px;color:#64748b">'+(range.label)+' &bull; JSS 3 (BECE) &amp; SS 3 (WAEC) &bull; 2026/2027</div></div><div style="text-align:right;font-size:11px;color:#64748b">Generated: '+new Date().toLocaleString('en-GB')+'<br><b>BursarIQ Certified</b></div></div>'
-      +'<div class="sg"><div class="sb"><div style="font-size:11px;color:#64748b">Total Stakeholders Revenue</div><div style="font-size:16px;font-weight:800;color:#059669;margin-top:4px">'+cur+fmt(summary.totalStakeholdersRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Monthly Tuition</div><div style="font-size:16px;font-weight:800;color:#0284c7;margin-top:4px">'+cur+fmt(summary.monthlyTuitionRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Exam Fees</div><div style="font-size:16px;font-weight:800;color:#7c3aed;margin-top:4px">'+cur+fmt(summary.examFeesRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Optional Levies</div><div style="font-size:16px;font-weight:800;color:#d97706;margin-top:4px">'+cur+fmt(summary.optionalFeesRevenue||0)+'</div></div></div>'
+      +'<div class="sg"><div class="sb"><div style="font-size:11px;color:#64748b">Total Stakeholders Revenue</div><div style="font-size:16px;font-weight:800;color:#059669;margin-top:4px">'+cur+fmt(summary.totalStakeholdersRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Monthly Tuition</div><div style="font-size:16px;font-weight:800;color:#0f766e;margin-top:4px">'+cur+fmt(summary.monthlyTuitionRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Exam Fees</div><div style="font-size:16px;font-weight:800;color:#7c3aed;margin-top:4px">'+cur+fmt(summary.examFeesRevenue||0)+'</div></div><div class="sb"><div style="font-size:11px;color:#64748b">Optional Levies</div><div style="font-size:16px;font-weight:800;color:#d97706;margin-top:4px">'+cur+fmt(summary.optionalFeesRevenue||0)+'</div></div></div>'
       +'<h4 style="margin:0 0 8px;font-size:12.5px;font-weight:700">Monthly Inflow Timeline</h4>'
       +'<div class="mc">'+monthCards+'</div>'
       +'<h4 style="margin:18px 0 6px;font-size:12.5px;font-weight:700">Remittance Transactions</h4>'

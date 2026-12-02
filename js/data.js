@@ -195,7 +195,11 @@ class TenderCareDB {
 
   static init() {
     if (!localStorage.getItem(this.KEY)) {
-      localStorage.setItem(this.KEY, JSON.stringify(DEFAULT_DATA));
+      if (typeof window !== "undefined" && window.TenderCareCrypto) {
+        window.TenderCareCrypto.setSecureStorage(localStorage, this.KEY, DEFAULT_DATA);
+      } else {
+        localStorage.setItem(this.KEY, JSON.stringify(DEFAULT_DATA));
+      }
     }
   }
 
@@ -207,8 +211,15 @@ class TenderCareDB {
     if (this._cache) return this._cache;
     this.init();
     try {
-      const raw = localStorage.getItem(this.KEY);
-      const data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+      const C = typeof window !== "undefined" ? window.TenderCareCrypto : null;
+      let data = null;
+      if (C) {
+        data = C.getSecureStorage(localStorage, this.KEY);
+      } else {
+        const raw = localStorage.getItem(this.KEY);
+        if (raw && !raw.startsWith("TCSEC1:")) data = JSON.parse(raw);
+      }
+      if (!data) data = JSON.parse(JSON.stringify(DEFAULT_DATA));
       if (!data.students) data.students = [];
       if (!data.payments) data.payments = [];
       if (!data.expenses) data.expenses = [];
@@ -233,7 +244,8 @@ class TenderCareDB {
       }
 
       if (needsSave) {
-        localStorage.setItem(this.KEY, JSON.stringify(data));
+        if (C) C.setSecureStorage(localStorage, this.KEY, data);
+        else localStorage.setItem(this.KEY, JSON.stringify(data));
       }
 
       // Clean up legacy deleted trackers so old delete lists never poison sync
@@ -276,12 +288,20 @@ class TenderCareDB {
       if (data && data._pendingDeletes && data._pendingDeletes.length > 200) {
         data._pendingDeletes = data._pendingDeletes.slice(-200);
       }
-      localStorage.setItem(this.KEY, JSON.stringify(data));
+      if (typeof window !== "undefined" && window.TenderCareCrypto) {
+        window.TenderCareCrypto.setSecureStorage(localStorage, this.KEY, data);
+      } else {
+        localStorage.setItem(this.KEY, JSON.stringify(data));
+      }
     } catch (e) {
       console.warn("Storage save error, attempting pruned retry:", e);
       try {
         if (data.auditLogs) data.auditLogs = data.auditLogs.slice(0, 100);
-        localStorage.setItem(this.KEY, JSON.stringify(data));
+        if (typeof window !== "undefined" && window.TenderCareCrypto) {
+          window.TenderCareCrypto.setSecureStorage(localStorage, this.KEY, data);
+        } else {
+          localStorage.setItem(this.KEY, JSON.stringify(data));
+        }
       } catch (inner) {
         console.error("Critical storage failure:", inner);
       }
@@ -289,7 +309,11 @@ class TenderCareDB {
   }
 
   static clearAllData() {
-    localStorage.setItem(this.KEY, JSON.stringify(DEFAULT_DATA));
+    if (typeof window !== "undefined" && window.TenderCareCrypto) {
+      window.TenderCareCrypto.setSecureStorage(localStorage, this.KEY, DEFAULT_DATA);
+    } else {
+      localStorage.setItem(this.KEY, JSON.stringify(DEFAULT_DATA));
+    }
     if (window.TenderCareApp && window.TenderCareApp.refreshCurrentTab) {
       window.TenderCareApp.refreshCurrentTab();
     }
@@ -300,8 +324,13 @@ class TenderCareDB {
     const data = this.get();
     let cachedCfg = {};
     try {
-      const raw = typeof localStorage !== "undefined" && localStorage.getItem("TENDERCARE_SCHOOL_CONFIG");
-      if (raw) cachedCfg = JSON.parse(raw);
+      const C = typeof window !== "undefined" ? window.TenderCareCrypto : null;
+      if (C) {
+        cachedCfg = C.getSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG") || {};
+      } else {
+        const raw = typeof localStorage !== "undefined" && localStorage.getItem("TENDERCARE_SCHOOL_CONFIG");
+        if (raw && !raw.startsWith("TCSEC1:")) cachedCfg = JSON.parse(raw);
+      }
     } catch (_) {}
     const liveCfg = (typeof window !== "undefined" && window.TENDERCARE_CONFIG) ? window.TENDERCARE_CONFIG : {};
     return Object.assign({}, DEFAULT_DATA.config, cachedCfg, data.config || {}, liveCfg);
@@ -316,7 +345,11 @@ class TenderCareDB {
     this.save(db);
     try {
       if (typeof localStorage !== "undefined") {
-        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(db.config));
+        if (typeof window !== "undefined" && window.TenderCareCrypto) {
+          window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", db.config);
+        } else {
+          localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(db.config));
+        }
       }
       if (typeof window !== "undefined") {
         window.TENDERCARE_CONFIG = Object.assign({}, window.TENDERCARE_CONFIG || {}, db.config);
@@ -364,20 +397,23 @@ class TenderCareDB {
     if (!newPassword || newPassword.length < 6) {
       return { success: false, message: "New password must be at least 6 characters." };
     }
+    const C = typeof window !== "undefined" ? window.TenderCareCrypto : null;
     let creds = null;
     if (typeof window !== "undefined" && typeof window.getActiveAdminCredentials === "function") {
       creds = JSON.parse(JSON.stringify(window.getActiveAdminCredentials()));
+    } else if (C) {
+      creds = C.getSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS");
     } else {
       try {
         const savedCredsRaw = localStorage.getItem("TENDERCARE_ADMIN_CREDS");
-        if (savedCredsRaw) creds = JSON.parse(savedCredsRaw);
+        if (savedCredsRaw && !savedCredsRaw.startsWith("TCSEC1:")) creds = JSON.parse(savedCredsRaw);
       } catch (_) {}
     }
     if (!creds || !Array.isArray(creds) || creds.length === 0) {
       creds = [
-        { username: "admin", password: "tendercare2026", role: "Super Administrator", name: "Principal Administrator" },
-        { username: "bursar", password: "bursar123", role: "Chief Bursary Officer", name: "School Bursar" },
-        { username: "records", password: "recordpass", role: "Records Officer", name: "Academic Secretary" }
+        { username: "admin", salt: "8a4f2c9e1b7d3a05c6e8f2a4b9d1c3e7", passwordHash: "f443b4fd3d21cc37e306a4f2914a01416084ff33894974ad0325228309134504", role: "Super Administrator", name: "Principal Administrator" },
+        { username: "bursar", salt: "3c7e9a1d5f2b8046e1c9a3d5f7b20486", passwordHash: "245ab0deffb9a475435a95ab23000da3fb3867d77aef36d8a74c8e33a1638dd9", role: "Chief Bursary Officer", name: "School Bursar" },
+        { username: "records", salt: "9f1b3d5e7a2c4068b1d3f5e7a9c10248", passwordHash: "673781e01f25fb7765c47d60ec56b8e99c81df398dbf566e45cd2e499c58abcd", role: "Records Officer", name: "Academic Secretary" }
       ];
     }
 
@@ -385,28 +421,39 @@ class TenderCareDB {
     const newPassClean = String(newPassword || "").trim();
     const adminAccount = creds.find(c => String(c.username || "").toLowerCase() === "admin");
 
-    if (!adminAccount || adminAccount.password !== oldPassClean) {
+    const matchesOld = adminAccount && (C ? C.verifyPassword(oldPassClean, adminAccount) : adminAccount.password === oldPassClean);
+    if (!matchesOld) {
       return { success: false, message: "Current password does not match administrative records." };
     }
 
-    adminAccount.password = newPassClean;
+    if (C) {
+      const newSalt = C.generateSalt(16);
+      adminAccount.salt = newSalt;
+      adminAccount.passwordHash = C.hashPassword(newPassClean, newSalt);
+      delete adminAccount.password;
+    } else {
+      adminAccount.password = newPassClean;
+    }
 
     try {
-      localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(creds));
+      if (C) C.setSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS", creds);
+      else localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(creds));
+
       const data = this.get();
       if (data) {
         if (!data.config) data.config = {};
         data.config.adminCredentials = creds;
         this.save(data);
       }
-      try {
-        const cfgRaw = localStorage.getItem("TENDERCARE_SCHOOL_CONFIG");
-        const cfg = cfgRaw ? JSON.parse(cfgRaw) : {};
-        cfg.adminCredentials = creds;
-        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cfg));
-      } catch (_) {}
+      const updatedCfg = Object.assign({}, this.getConfig(), { adminCredentials: creds });
+      if (C) C.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", updatedCfg);
+      else localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(updatedCfg));
+
       if (typeof window !== "undefined" && window.TENDERCARE_CONFIG) {
         window.TENDERCARE_CONFIG.adminCredentials = creds;
+      }
+      if (typeof window !== "undefined" && window.TenderCareFirebase && window.TenderCareFirebase.saveSchoolConfig) {
+        window.TenderCareFirebase.saveSchoolConfig(updatedCfg);
       }
     } catch (e) {
       console.warn("Could not save admin credentials:", e);

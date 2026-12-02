@@ -7,7 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tender Care">
-  <meta name="theme-color" content="#0284c7">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://images.unsplash.com https:; connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://*.google-analytics.com https://*.analytics.google.com wss://*.firebaseio.com https://www.gstatic.com;">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20192%20192%22><rect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230284c7%22/><text y=%22126%22 x=%2296%22 text-anchor=%22middle%22 font-size=%2286%22 font-family=%22sans-serif%22 font-weight=%22800%22 fill=%22white%22>TC</text></svg>">
   <title>Admin Security Login - TENDER CARE SCHOOLS</title>
@@ -21,16 +23,16 @@
         extend: {
           colors: {
             sky: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#14b8a6',
+              500: '#0d9488',
+              600: '#0f766e',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
             }
           }
         }
@@ -50,7 +52,7 @@
       class="w-full h-full object-cover filter brightness-[0.35] scale-105"
     >
     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-sky-950/80 to-slate-900/90"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-20"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(#14b8a6_1px,transparent_1px)] [background-size:24px_24px] opacity-20"></div>
   </div>
 
   <!-- Main Login Container -->
@@ -103,8 +105,8 @@
                 type="text" 
                 id="login-username" 
                 required 
-                placeholder="e.g. admin or bursar" 
-                value="admin"
+                autocomplete="username"
+                placeholder="Enter staff username" 
                 class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition bg-slate-50/50 font-medium"
               >
             </div>
@@ -128,8 +130,8 @@
                 type="password" 
                 id="login-password" 
                 required 
-                placeholder="Enter admin passcode" 
-                value="tendercare2026"
+                autocomplete="current-password"
+                placeholder="Enter security passcode" 
                 class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition bg-slate-50/50 font-medium"
               >
               <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 cursor-pointer" onclick="togglePasswordVisibility()">
@@ -138,21 +140,12 @@
             </div>
           </div>
 
-          <!-- Role Selection Quick Help -->
-          <div class="p-3 bg-sky-50 border border-sky-100 rounded-xl text-xs space-y-1.5">
-            <div class="font-bold text-sky-900 flex items-center justify-between">
-              <span>Quick Login Accounts:</span>
-              <span class="text-[10px] text-sky-600 font-normal">Click to prefill</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-              <button type="button" onclick="fillCreds('admin', 'tendercare2026')" class="p-1.5 bg-white rounded border border-sky-200 text-left hover:border-sky-500 transition">
-                <span class="font-bold text-sky-800 block">Principal Admin</span>
-                <span class="text-slate-500 text-[10px]">admin / tendercare2026</span>
-              </button>
-              <button type="button" onclick="fillCreds('bursar', 'bursar123')" class="p-1.5 bg-white rounded border border-sky-200 text-left hover:border-sky-500 transition">
-                <span class="font-bold text-sky-800 block">Bursar Officer</span>
-                <span class="text-slate-500 text-[10px]">bursar / bursar123</span>
-              </button>
+          <!-- Security Notice -->
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs flex items-start space-x-2.5">
+            <i class="fas fa-shield-alt text-amber-600 mt-0.5"></i>
+            <div class="text-amber-900 leading-relaxed">
+              <span class="font-bold block">Protected Administrative Gateway</span>
+              <span class="text-[11px] text-amber-800">Salted SHA-256 verification &amp; 5-attempt lockout active. Contact the Principal Administrator for staff access credentials.</span>
             </div>
           </div>
 
@@ -182,9 +175,10 @@
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="js/data.js"></script>
-  <script src="js/auth.js"></script>
+  <!-- Scripts (Minified & Protected Production Bundles) -->
+  <script src="js/dist/crypto.min.js?v=20261202_v29"></script>
+  <script src="js/dist/data.min.js?v=20261202_v29"></script>
+  <script src="js/dist/auth.min.js?v=20261202_v29"></script>
   <script>
     function togglePasswordVisibility() {
       const input = document.getElementById("login-password");
@@ -204,12 +198,6 @@
     }
 
     document.getElementById("toggle-pwd-btn")?.addEventListener("click", togglePasswordVisibility);
-
-    function fillCreds(username, password) {
-      document.getElementById("login-username").value = username;
-      document.getElementById("login-password").value = password;
-      document.getElementById("login-error-msg").classList.add("hidden");
-    }
 
     document.getElementById("admin-login-form").addEventListener("submit", function(e) {
       e.preventDefault();
