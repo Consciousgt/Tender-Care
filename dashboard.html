@@ -1652,7 +1652,8 @@
           <select class="form-control" id="pay-class-filter" onchange="TenderCareApp.loadPaymentsTab()"><option value="All">All Classes</option></select>
           <select class="form-control" id="pay-category-filter" onchange="TenderCareApp.loadPaymentsTab()">
             <option value="All">All Categories</option>
-            <option value="school_fees">School Fees</option>
+            <option value="school_fees">School Fees / Tuition</option>
+            <option value="bus_fee">Bus Fare</option>
             <option value="uniform">Uniform</option>
             <option value="sport">Sport Wear</option>
             <option value="friday_wear">Friday Wear</option>
@@ -3856,7 +3857,7 @@
               <h4 style="font-size:13.5px;font-weight:700;color:#0f172a;margin:0;display:flex;align-items:center;gap:6px">
                 <i class="fas fa-list-check" style="color:var(--sky)"></i> Fee Items on this Receipt
               </h4>
-              <p style="font-size:11.5px;color:var(--gray-500);margin:2px 0 0">Add multiple items to carry a single official receipt (e.g. Uniform, Friday Wear, Textbooks).</p>
+              <p style="font-size:11.5px;color:var(--gray-500);margin:2px 0 0">Add multiple items to carry a single official receipt (e.g. Tuition, Bus Fare, Uniform, Friday Wear, Textbooks).</p>
             </div>
             <button type="button" class="btn-sm btn-secondary" onclick="TenderCareApp.addPaymentItemRow()" style="display:inline-flex;align-items:center;gap:5px;font-weight:700">
               <i class="fas fa-plus"></i> Add Another Fee Item
@@ -4137,7 +4138,7 @@
           <li>Each row = one payment receipt for one student</li>
           <li>Date format: <strong>YYYY-MM-DD</strong> (e.g. 2026-10-15)</li>
           <li>Amount: numbers only, no currency symbol (e.g. 35000)</li>
-          <li>Category options: <code>school_fees</code>, <code>bus_fee</code>, <code>uniform_fee</code>, <code>textbook_fee</code>, <code>exam_fee</code>, <code>sport_fee</code>, <code>stationery_fee</code>, <code>development_levy</code>, <code>misc_1</code></li>
+          <li>Category options: <code>school_fees</code>, <code>bus_fee</code> (Bus Fare), <code>uniform_fee</code>, <code>textbook_fee</code>, <code>exam_fee</code>, <code>sport_fee</code>, <code>stationery_fee</code>, <code>development_levy</code>, <code>misc_1</code></li>
           <li>Method: <strong>Cash</strong>, <strong>Bank Transfer</strong>, <strong>POS</strong>, or <strong>Cheque</strong></li>
         </ol>
       </div>
@@ -4619,12 +4620,12 @@
 <div id="toast" class="toast"></div>
 
 <!-- ═══════════════ SCRIPTS (Protected Production Bundles) ═══════════════ -->
-<script src="js/dist/crypto.min.js?v=20261204_v30"></script>
-<script src="js/dist/data.min.js?v=20261204_v30"></script>
-<script src="js/dist/auth.min.js?v=20261204_v30"></script>
-<script src="js/dist/reports.min.js?v=20261204_v30"></script>
-<script src="js/dist/app.min.js?v=20261204_v30"></script>
-<script type="module" src="js/dist/firebase-config.min.js?v=20261204_v30"></script>
+<script src="js/dist/crypto.min.js?v=20261204_v31"></script>
+<script src="js/dist/data.min.js?v=20261204_v31"></script>
+<script src="js/dist/auth.min.js?v=20261204_v31"></script>
+<script src="js/dist/reports.min.js?v=20261204_v31"></script>
+<script src="js/dist/app.min.js?v=20261204_v31"></script>
+<script type="module" src="js/dist/firebase-config.min.js?v=20261204_v31"></script>
 <script type="module">
   window.addEventListener("DOMContentLoaded", () => {
     // ── Firebase init & Realtime Listeners ──────────────────────────────

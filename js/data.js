@@ -139,6 +139,7 @@ const DEFAULT_DATA = {
   feeCategories: [
     { id: "school_fees", name: "School Fees / Tuition", hasMeta: false },
     { id: "daycare_fee", name: "Day Care / Creche Monthly Fee", hasMeta: true, metaType: "daycare", forClass: null, daycare: true },
+    { id: "bus_fee", name: "Bus Fare", hasMeta: true, metaType: "bus_fare" },
     { id: "uniform", name: "School Uniform", hasMeta: false },
     { id: "sport", name: "Sport Wear", hasMeta: true, metaType: "sport" },
     { id: "friday_wear", name: "Friday Wear", hasMeta: false },
@@ -266,6 +267,11 @@ class TenderCareDB {
 
       if (!data.feeCategories || !data.feeCategories.some(c => c.id === "stationery")) {
         data.feeCategories = DEFAULT_DATA.feeCategories;
+      } else if (!data.feeCategories.some(c => c.id === "bus_fee")) {
+        const dcIdx = data.feeCategories.findIndex(c => c.id === "daycare_fee");
+        const insertAt = dcIdx >= 0 ? dcIdx + 1 : 1;
+        data.feeCategories.splice(insertAt, 0, { id: "bus_fee", name: "Bus Fare", hasMeta: true, metaType: "bus_fare" });
+        needsSave = true;
       }
 
       this._cache = data;
@@ -611,6 +617,10 @@ class TenderCareDB {
     if (targetId === "neco_id_card") {
       return (cId.includes("neco") || cName.includes("neco")) &&
         (cId.includes("id_card") || cName.includes("id card") || cName.includes("id-card"));
+    }
+    if (targetId === "bus_fee") {
+      return cId === "bus_fee" || cId === "bus_fare" || cId === "transport" ||
+        cName.includes("bus fare") || cName.includes("bus fee") || cName.includes("school bus") || cName.includes("transport");
     }
     return false;
   }
@@ -1167,7 +1177,7 @@ class TenderCareDB {
       payments = payments.filter(p => p.section === filter.section || (typeof getSectionByClass === "function" && getSectionByClass(p.studentClass)?.id === filter.section));
     }
     if (filter.category && filter.category !== "All") {
-      const targetCat = (DEFAULT_DATA.feeCategories || []).find(c => c.id === filter.category) || { id: filter.category, name: filter.category };
+      const targetCat = (this.getFeeCategories() || DEFAULT_DATA.feeCategories || []).find(c => c.id === filter.category) || { id: filter.category, name: filter.category };
       payments = payments.filter(p =>
         p.category === filter.category ||
         (Array.isArray(p.items) && p.items.some(it => it.category === filter.category)) ||

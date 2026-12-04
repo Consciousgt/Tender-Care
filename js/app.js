@@ -1684,19 +1684,25 @@ const TenderCareApp = (() => {
     if (feeContainer) {
       const feeCats = TenderCareDB.getFeeCategories();
       const payments = TenderCareDB.getPayments(baseFilter);
-      const getCatAmount = (p, catId) => {
+      const getCatAmount = (p, catObj) => {
         if (Array.isArray(p.items) && p.items.length > 0) {
-          return p.items.filter(it => it.category === catId).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          return p.items.filter(it => it.category === catObj.id || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(it, catObj)))
+                        .reduce((s, it) => s + (Number(it.amount) || 0), 0);
         }
-        return p.category === catId ? (Number(p.amount) || 0) : 0;
+        return (p.category === catObj.id || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(p, catObj)))
+          ? (Number(p.amount) || 0) : 0;
       };
 
       feeContainer.innerHTML = feeCats.map(cat => {
-        const catTotal = payments.reduce((s, p) => s + getCatAmount(p, cat.id), 0);
-        const txnCount = payments.filter(p => p.category === cat.id || (Array.isArray(p.items) && p.items.some(it => it.category === cat.id))).length;
+        const catTotal = payments.reduce((s, p) => s + getCatAmount(p, cat), 0);
+        const txnCount = payments.filter(p =>
+          p.category === cat.id ||
+          (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(p, cat)) ||
+          (Array.isArray(p.items) && p.items.some(it => it.category === cat.id || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(it, cat))))
+        ).length;
         if (catTotal === 0) return "";
         return `<div class="fee-row">
-          <span>${cat.name}</span>
+          <span>${_escape(cat.name)}</span>
           <span style="font-weight:700;color:green">₦${formatAmount(catTotal, true)}</span>
           <span style="color:#888;font-size:12px">${txnCount} txn(s)</span>
         </div>`;
@@ -2482,9 +2488,10 @@ const TenderCareApp = (() => {
 
     // Auto-suggest description if description is currently empty
     if (descInput && !descInput.value && selected && selected.value) {
-      if (selected.value === "sport_wear") descInput.placeholder = "e.g. Sport wear house color / jersey";
+      if (selected.value === "bus_fee") descInput.placeholder = "e.g. Round trip (Morning & Afternoon) — Route/Bus Stop";
+      else if (selected.value === "sport") descInput.placeholder = "e.g. Sport wear house color / jersey";
       else if (selected.value === "uniform") descInput.placeholder = "e.g. 2 sets complete uniform & day socks";
-      else if (selected.value === "textbooks") descInput.placeholder = "e.g. Mathematics, English & Science textbooks";
+      else if (selected.value === "textbook") descInput.placeholder = "e.g. Mathematics, English & Science textbooks";
       else if (selected.value === "exercise_books") descInput.placeholder = "e.g. 10 copies 60 leaves";
     }
 
@@ -2605,6 +2612,23 @@ const TenderCareApp = (() => {
           ${qtyLeft <= 5 ? `<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:6px 10px;font-size:11px;color:#b91c1c;margin-top:6px"><i class="fas fa-exclamation-triangle"></i> Low stock warning — only ${qtyLeft} unit(s) remaining</div>` : ''}
           <input type="hidden" class="pay-item-stock-id" value="${stockId}">
           <input type="hidden" class="pay-item-stock-unit-price" value="${sellPrice}">
+        </div>`;
+    } else if (metaType === "bus_fare") {
+      metaContainer.innerHTML = `
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px" class="form-row">
+          <div>
+            <label class="form-label" style="color:#b45309;font-weight:700">🚌 Bus Trip Coverage (Optional)</label>
+            <select class="form-control pay-item-bus-trip">
+              <option value="">Round Trip (Morning &amp; Afternoon)</option>
+              <option value="Morning Only (Pick-up)">Morning Only (Pick-up)</option>
+              <option value="Afternoon Only (Drop-off)">Afternoon Only (Drop-off)</option>
+              <option value="Round Trip (Both Ways)">Round Trip (Both Ways)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="color:#b45309;font-weight:700">Route / Stop (Optional)</label>
+            <input type="text" class="form-control pay-item-bus-route" placeholder="e.g. Route A / Main Gate / Estate">
+          </div>
         </div>`;
     } else if (metaType === "textbook") {
       metaContainer.innerHTML = `
@@ -2904,6 +2928,15 @@ const TenderCareApp = (() => {
         if (book) {
           details.bookTitle = book;
           if (!itemDesc) itemDesc = book;
+        }
+
+        // Optional Bus Fare route/trip metadata
+        const busTrip  = row.querySelector(".pay-item-bus-trip")?.value?.trim();
+        const busRoute = row.querySelector(".pay-item-bus-route")?.value?.trim();
+        if (catId === "bus_fee" && (busTrip || busRoute)) {
+          if (busTrip) details.tripType = busTrip;
+          if (busRoute) details.route = busRoute;
+          if (!itemDesc) itemDesc = [busTrip, busRoute].filter(Boolean).join(" — ");
         }
 
         // Stationery item
@@ -3830,9 +3863,11 @@ const TenderCareApp = (() => {
     "school_fees":      { id: "school_fees",      name: "School Fees / Tuition" },
     "school fees":      { id: "school_fees",      name: "School Fees / Tuition" },
     "tuition":          { id: "school_fees",      name: "School Fees / Tuition" },
-    "bus_fee":          { id: "bus_fee",           name: "Bus Fee" },
-    "bus fee":          { id: "bus_fee",           name: "Bus Fee" },
-    "transport":        { id: "bus_fee",           name: "Bus Fee" },
+    "bus_fee":          { id: "bus_fee",           name: "Bus Fare" },
+    "bus_fare":         { id: "bus_fee",           name: "Bus Fare" },
+    "bus fee":          { id: "bus_fee",           name: "Bus Fare" },
+    "bus fare":         { id: "bus_fee",           name: "Bus Fare" },
+    "transport":        { id: "bus_fee",           name: "Bus Fare" },
     "uniform_fee":      { id: "uniform",           name: "School Uniform" },
     "uniform fee":      { id: "uniform",           name: "School Uniform" },
     "uniform":          { id: "uniform",           name: "School Uniform" },
@@ -3876,7 +3911,7 @@ const TenderCareApp = (() => {
     if (fileInput) fileInput.value = "";
     const errorsDiv = document.getElementById("bulk-csv-errors");
     if (errorsDiv) { errorsDiv.style.display = "none"; errorsDiv.innerHTML = ""; }
-    document.getElementById("modal-bulk-payment-import")?.classList.remove("hidden");
+    openModal("modal-bulk-payment-import");
   }
 
   function downloadPaymentCsvTemplate() {

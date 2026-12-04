@@ -316,10 +316,13 @@ const TenderCareReports = (() => {
 
     const isSpecificCategory = categoryFilter && categoryFilter !== "All";
     const getCatAmount = (p, catId) => {
+      const targetCat = (TenderCareDB.getFeeCategories() || []).find(c => c.id === catId) || { id: catId, name: catId };
       if (Array.isArray(p.items) && p.items.length > 0) {
-        return p.items.filter(it => it.category === catId).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        return p.items.filter(it => it.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(it, targetCat)))
+                      .reduce((s, it) => s + (Number(it.amount) || 0), 0);
       }
-      return p.category === catId ? (Number(p.amount) || 0) : 0;
+      return (p.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(p, targetCat)))
+        ? (Number(p.amount) || 0) : 0;
     };
 
     const rows = [
@@ -430,10 +433,13 @@ const TenderCareReports = (() => {
 
     const isSpecificCategory = categoryFilter && categoryFilter !== "All";
     const getCatAmount = (p, catId) => {
+      const targetCat = (TenderCareDB.getFeeCategories() || []).find(c => c.id === catId) || { id: catId, name: catId };
       if (Array.isArray(p.items) && p.items.length > 0) {
-        return p.items.filter(it => it.category === catId).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        return p.items.filter(it => it.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(it, targetCat)))
+                      .reduce((s, it) => s + (Number(it.amount) || 0), 0);
       }
-      return p.category === catId ? (Number(p.amount) || 0) : 0;
+      return (p.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(p, targetCat)))
+        ? (Number(p.amount) || 0) : 0;
     };
 
     const feeCats = TenderCareDB.getFeeCategories() || [];
@@ -751,10 +757,13 @@ const TenderCareReports = (() => {
 
     // Universal helper to get category amount from single or multi-item payment
     const getCatAmount = (p, catId) => {
+      const targetCat = (feeCats || []).find(c => c.id === catId) || { id: catId, name: catId };
       if (Array.isArray(p.items) && p.items.length > 0) {
-        return p.items.filter(it => it.category === catId).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        return p.items.filter(it => it.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(it, targetCat)))
+                      .reduce((s, it) => s + (Number(it.amount) || 0), 0);
       }
-      return p.category === catId ? (Number(p.amount) || 0) : 0;
+      return (p.category === catId || (TenderCareDB.matchPaymentCategory && TenderCareDB.matchPaymentCategory(p, targetCat)))
+        ? (Number(p.amount) || 0) : 0;
     };
 
     if (format === 'csv') {
