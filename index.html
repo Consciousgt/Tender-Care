@@ -490,7 +490,15 @@
           <p class="text-xs text-slate-500 mt-1">Schedule a physical campus tour or request admission guidelines for the 2026/2027 academic session.</p>
         </div>
 
-        <form onsubmit="event.preventDefault(); alert('Thank you! Your enquiry for Tender Care Schools 2026/2027 admissions has been received. Our Admissions Officer will contact you within 24 hours.'); this.reset();" class="space-y-4">
+        <div id="enquiry-success-banner" class="hidden mb-5 p-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs flex items-start space-x-2.5">
+          <i class="fas fa-check-circle text-teal-600 text-base mt-0.5"></i>
+          <div>
+            <strong class="block text-sm">Admission Enquiry Received!</strong>
+            <span>Thank you for reaching out to Tender Care Schools (2026/2027 Session). Our Admissions Desk will respond within 24 hours.</span>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); document.getElementById('enquiry-success-banner')?.classList.remove('hidden'); this.reset();" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Full Name *</label>

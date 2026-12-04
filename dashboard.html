@@ -261,7 +261,7 @@
       border-radius: 12px;
       font-size: 13.5px;
       font-weight: 500;
-      z-index: 2000;
+      z-index: 4000;
       opacity: 0;
       transition: opacity .22s ease, transform .22s ease;
       pointer-events: none;
@@ -278,7 +278,7 @@
     /* In-app confirm dialog */
     .confirm-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,.55);
-      z-index: 1900; display: none; align-items: center; justify-content: center;
+      z-index: 3500; display: none; align-items: center; justify-content: center;
       padding: 20px;
       backdrop-filter: blur(2px);
     }
@@ -921,18 +921,19 @@
 
     /* ── Seamless Mobile & Tablet Scrolling & Cross-Platform Responsive Engine ── */
     html {
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
     body {
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
     body.modal-open {
       overflow: hidden !important;
       position: fixed;
       width: 100%;
-      touch-action: none;
       overscroll-behavior: contain;
     }
 
@@ -1063,10 +1064,10 @@
     <div class="nav-section-label">Learners</div>
     <button data-tab="learners"><i class="fas fa-user-graduate"></i> All Learners</button>
     <button data-tab="class-hub"><i class="fas fa-school"></i> Class Hub</button>
-    <button data-tab="clearance" onclick="TenderCareApp.switchTab('clearance')"><i class="fas fa-id-card"></i> Clearance</button>
+    <button data-tab="clearance"><i class="fas fa-id-card"></i> Clearance</button>
 
         <div class="nav-section-label">Tutorial &amp; Outreach</div>
-    <button data-tab="tutorial" onclick="TenderCareApp.switchTab('tutorial')">
+    <button data-tab="tutorial">
       <i class="fas fa-chalkboard-teacher" style="color:#f59e0b"></i> Tutorial Classes
       <span class="badge" style="background:#fef3c7;color:#b45309;font-size:10px;margin-left:auto;font-weight:700;padding:2px 6px">JSS3 &amp; SS3</span>
     </button>
@@ -1081,7 +1082,7 @@
     <button data-tab="reports"><i class="fas fa-chart-bar"></i> Reports</button>
 
     <div class="nav-section-label">System</div>
-    <button data-tab="settings" onclick="TenderCareApp.switchTab('settings')"><i class="fas fa-cog" style="color:#94a3b8"></i> System Settings</button>
+    <button data-tab="settings"><i class="fas fa-cog" style="color:#94a3b8"></i> System Settings</button>
   </nav>
 
   
@@ -1117,27 +1118,27 @@
 
 <!-- ═══════════════ MOBILE BOTTOM APP BAR ═══════════════ -->
 <nav id="mobile-bottom-nav">
-  <button data-tab="dashboard" class="mob-nav-btn active" onclick="TenderCareApp.switchTab('dashboard')">
+  <button data-tab="dashboard" class="mob-nav-btn active">
     <div class="mob-icon-wrap"><i class="fas fa-tachometer-alt"></i></div>
     <span>Home</span>
     <div class="nav-indicator"></div>
   </button>
-  <button data-tab="learners" class="mob-nav-btn" onclick="TenderCareApp.switchTab('learners')">
+  <button data-tab="learners" class="mob-nav-btn">
     <div class="mob-icon-wrap"><i class="fas fa-user-graduate"></i></div>
     <span>Learners</span>
     <div class="nav-indicator"></div>
   </button>
-  <button data-tab="payments" class="mob-nav-btn" onclick="TenderCareApp.switchTab('payments')">
+  <button data-tab="payments" class="mob-nav-btn">
     <div class="mob-icon-wrap"><i class="fas fa-receipt"></i></div>
     <span>Payments</span>
     <div class="nav-indicator"></div>
   </button>
-  <button data-tab="salary" class="mob-nav-btn" onclick="TenderCareApp.switchTab('salary')">
+  <button data-tab="salary" class="mob-nav-btn">
     <div class="mob-icon-wrap"><i class="fas fa-money-bill-wave"></i></div>
     <span>Salary</span>
     <div class="nav-indicator"></div>
   </button>
-  <button data-tab="stocks" class="mob-nav-btn" onclick="TenderCareApp.switchTab('stocks')">
+  <button data-tab="stocks" class="mob-nav-btn">
     <div class="mob-icon-wrap"><i class="fas fa-boxes"></i></div>
     <span>Stocks</span>
     <div class="nav-indicator"></div>
@@ -1763,7 +1764,7 @@
                 <span id="exp-cat-label" style="flex:1;margin-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">All Categories</span>
                 <i class="fas fa-chevron-down" style="color:#64748b;font-size:11px;transition:transform .2s" id="exp-cat-chevron"></i>
               </div>
-              <div id="exp-cat-panel" style="display:none;position:absolute;z-index:9999;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px 0;max-height:300px;overflow-y:auto">
+              <div id="exp-cat-panel" style="display:none;position:absolute;z-index:300;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px 0;max-height:300px;overflow-y:auto">
                 <div style="padding:6px 12px;border-bottom:1px solid #f1f5f9;display:flex;gap:8px">
                   <button type="button" onclick="TenderCareApp.expCatSelectAll()" style="font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #0f766e;background:#ccfbf1;color:#0f766e;cursor:pointer">Select All</button>
                   <button type="button" onclick="TenderCareApp.expCatClearAll()" style="font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid #94a3b8;background:#f8fafc;color:#475569;cursor:pointer">Clear</button>
@@ -2061,7 +2062,7 @@
               </div>
             </div>
 
-            <div style="max-height:300px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:6px;background:#fff">
+            <div class="table-wrap" style="max-height:300px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:6px;background:#fff">
               <table style="width:100%;border-collapse:collapse;font-size:12px">
                 <thead>
                   <tr style="background:#f1f5f9;color:#334155;border-bottom:1.5px solid #cbd5e1;text-align:left;position:sticky;top:0;z-index:2">
@@ -2572,7 +2573,7 @@
       </div>
 
       <div class="panel" style="padding:0;overflow:hidden">
-        <div class="table-responsive">
+        <div class="table-wrap">
           <table class="data-table" id="tut-learners-table">
             <thead>
               <tr>
@@ -2617,7 +2618,7 @@
       </div>
 
       <div class="panel" style="padding:0;overflow:hidden">
-        <div class="table-responsive">
+        <div class="table-wrap">
           <table class="data-table" id="tut-matrix-table" style="font-size:12px">
             <thead>
               <tr id="tut-matrix-header-row">
@@ -2681,7 +2682,7 @@
       </div>
 
       <div class="panel" style="padding:0;overflow:hidden">
-        <div class="table-responsive">
+        <div class="table-wrap">
           <table class="data-table" id="tut-payments-table">
             <thead>
               <tr>
@@ -2841,9 +2842,13 @@
         </h3>
         <form onsubmit="event.preventDefault(); TenderCareApp.changeAdminPasswordSubmit();" style="display:flex;flex-direction:column;gap:14px">
           <div>
-            <label style="font-size:12px;font-weight:700;color:var(--gray-700);display:block;margin-bottom:4px">Administrator Username</label>
-            <input type="text" id="set-admin-username" class="form-control" value="admin" readonly style="background:#f1f5f9;cursor:not-allowed">
-            <p style="font-size:11px;color:var(--gray-500);margin-top:2px">Primary root administrative account.</p>
+            <label style="font-size:12px;font-weight:700;color:var(--gray-700);display:block;margin-bottom:4px">Staff Account *</label>
+            <select id="set-admin-username" class="form-control">
+              <option value="admin">admin — Principal Administrator</option>
+              <option value="bursar">bursar — Chief Bursary Officer</option>
+              <option value="records">records — Records Officer</option>
+            </select>
+            <p style="font-size:11px;color:var(--gray-500);margin-top:2px">Updated credentials sync directly to Cloud Backend across all devices.</p>
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:var(--gray-700);display:block;margin-bottom:4px">Current Password *</label>
@@ -2858,8 +2863,8 @@
             <input type="password" id="set-confirm-password" class="form-control" placeholder="Repeat new password" minlength="6" required>
           </div>
           <div style="display:flex;justify-content:flex-end;margin-top:8px">
-            <button type="submit" class="btn-primary" style="background:#dc2626;border-color:#dc2626">
-              <i class="fas fa-key" style="margin-right:4px"></i> Update Admin Password
+            <button type="submit" id="set-change-pwd-btn" class="btn-primary" style="background:#dc2626;border-color:#dc2626">
+              <i class="fas fa-key" style="margin-right:4px"></i> Update &amp; Sync Password
             </button>
           </div>
         </form>
@@ -2925,23 +2930,24 @@
 <!-- ═══════════════ TUTORIAL & STAKEHOLDERS MODALS ═══════════════ -->
 
 <!-- Enrol Tutorial Student Modal -->
-<div id="modal-enroll-tutorial" class="modal-overlay hidden" onclick="if(event.target===this)TenderCareApp.closeModal('modal-enroll-tutorial')">
-  <div class="modal" style="max-width:580px;border-radius:16px">
-    <div class="modal-header" style="background:linear-gradient(135deg, #1e293b, #0f172a);color:#fff;border-radius:16px 16px 0 0;padding:16px 20px">
+<div id="modal-enroll-tutorial" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:580px">
+    <div class="modal-header" style="background:linear-gradient(135deg, #042f2e, #0f766e);color:#fff;padding:16px 20px">
       <div>
-        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px" id="modal-tut-title">
+        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;color:#fff" id="modal-tut-title">
           <i class="fas fa-user-plus" style="color:#f59e0b"></i> Enrol Tutorial Student
         </h3>
-        <p style="margin:2px 0 0;font-size:11px;color:#94a3b8">
+        <p style="margin:2px 0 0;font-size:11px;color:#ccfbf1">
           Register learner for JSS 3 (BECE Exam) or SS 3 (WAEC Exam) preparation classes
         </p>
       </div>
       <button class="modal-close" style="color:#fff" onclick="TenderCareApp.closeModal('modal-enroll-tutorial')">&times;</button>
     </div>
-    <form id="form-enroll-tutorial" onsubmit="TenderCareApp.saveTutorialStudent(event)" style="padding:20px">
+    <form id="form-enroll-tutorial" onsubmit="TenderCareApp.saveTutorialStudent(event)">
+      <div class="modal-body">
       <input type="hidden" id="tut-edit-student-id">
       
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">First Name <span style="color:#dc2626">*</span></label>
           <input type="text" id="tut-first-name" class="form-control" required placeholder="e.g. Emmanuel">
@@ -2952,7 +2958,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Tutorial Class <span style="color:#dc2626">*</span></label>
           <select id="tut-class" class="form-control" required onchange="TenderCareApp.onTutorialClassChange(this.value)">
@@ -2969,7 +2975,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Monthly Tuition Fee (₦) <span style="color:#dc2626">*</span></label>
           <input type="number" id="tut-monthly-fee" class="form-control" required min="1000" step="500" value="15000">
@@ -2988,7 +2994,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Student Phone / WhatsApp</label>
           <input type="text" id="tut-phone" class="form-control" placeholder="080...">
@@ -2999,7 +3005,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Parent / Guardian Name</label>
           <input type="text" id="tut-parent-name" class="form-control" placeholder="Mr / Mrs Adeleke">
@@ -3010,12 +3016,12 @@
         </div>
       </div>
 
-      <div style="margin-bottom:16px">
+      <div style="margin-bottom:4px">
         <label class="form-label" style="font-weight:700">Notes / Remarks</label>
         <textarea id="tut-notes" class="form-control" rows="2" placeholder="Optional notes (e.g. Science/Art focus, exam registration status)..."></textarea>
       </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:10px">
+      </div>
+      <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="TenderCareApp.closeModal('modal-enroll-tutorial')">Cancel</button>
         <button type="submit" class="btn-primary" style="background:#f59e0b;border-color:#d97706">
           <i class="fas fa-check-circle"></i> Save Tutorial Learner
@@ -3026,11 +3032,11 @@
 </div>
 
 <!-- Record Tutorial Payment Modal -->
-<div id="modal-record-tutorial-payment" class="modal-overlay hidden" onclick="if(event.target===this)TenderCareApp.closeModal('modal-record-tutorial-payment')">
-  <div class="modal" style="max-width:580px;border-radius:16px">
-    <div class="modal-header" style="background:linear-gradient(135deg, #065f46, #047857);color:#fff;border-radius:16px 16px 0 0;padding:16px 20px">
+<div id="modal-record-tutorial-payment" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:580px">
+    <div class="modal-header" style="background:linear-gradient(135deg, #065f46, #047857);color:#fff;padding:16px 20px">
       <div>
-        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px">
+        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;color:#fff">
           <i class="fas fa-receipt"></i> Record Stakeholders / Tutorial Payment
         </h3>
         <p style="margin:2px 0 0;font-size:11px;color:#a7f3d0">
@@ -3039,8 +3045,8 @@
       </div>
       <button class="modal-close" style="color:#fff" onclick="TenderCareApp.closeModal('modal-record-tutorial-payment')">&times;</button>
     </div>
-    <form id="form-record-tutorial-payment" onsubmit="TenderCareApp.saveTutorialPayment(event)" style="padding:20px">
-      
+    <form id="form-record-tutorial-payment" onsubmit="TenderCareApp.saveTutorialPayment(event)">
+      <div class="modal-body">
       <div style="margin-bottom:12px">
         <label class="form-label" style="font-weight:700">Select Tutorial Learner <span style="color:#dc2626">*</span></label>
         <select id="tut-pay-student" class="form-control" required onchange="TenderCareApp.onTutorialPayStudentSelect(this.value)">
@@ -3050,7 +3056,7 @@
         <div id="tut-pay-student-info" style="font-size:11px;color:#0f766e;margin-top:4px;display:none"></div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Payment Category <span style="color:#dc2626">*</span></label>
           <select id="tut-pay-category" class="form-control" required onchange="TenderCareApp.onTutorialPaymentCategoryChange(this.value)">
@@ -3092,7 +3098,7 @@
         <input type="text" id="tut-pay-custom-fee-name" class="form-control" style="margin-top:6px;display:none" placeholder="Type custom fee description...">
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Amount Paid (₦) <span style="color:#dc2626">*</span></label>
           <input type="number" id="tut-pay-amount" class="form-control" required min="100" step="100" placeholder="e.g. 15000">
@@ -3108,7 +3114,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="form-row" style="margin-bottom:12px">
         <div>
           <label class="form-label" style="font-weight:700">Payment Date <span style="color:#dc2626">*</span></label>
           <input type="date" id="tut-pay-date" class="form-control" required>
@@ -3124,14 +3130,14 @@
         <input type="text" id="tut-pay-notes" class="form-control" placeholder="Optional notes for the receipt...">
       </div>
 
-      <div style="margin-bottom:16px;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;display:flex;align-items:center;gap:10px">
+      <div style="margin-bottom:4px;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;display:flex;align-items:center;gap:10px">
         <input type="checkbox" id="tut-pay-print-check" checked style="width:16px;height:16px;accent-color:#059669;cursor:pointer">
         <label for="tut-pay-print-check" style="font-size:12px;font-weight:600;color:#0f172a;cursor:pointer;margin:0">
           Print official Stakeholders / Tutorial Receipt immediately after saving
         </label>
       </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:10px">
+      </div>
+      <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="TenderCareApp.closeModal('modal-record-tutorial-payment')">Cancel</button>
         <button type="submit" class="btn-primary" style="background:#059669;border-color:#047857">
           <i class="fas fa-check-circle"></i> Save &amp; Record Payment
@@ -3142,32 +3148,32 @@
 </div>
 
 <!-- Tutorial Student Profile / Ledger Modal -->
-<div id="modal-tutorial-profile" class="modal-overlay hidden" onclick="if(event.target===this)TenderCareApp.closeModal('modal-tutorial-profile')">
-  <div class="modal" style="max-width:680px;border-radius:16px">
-    <div class="modal-header" style="background:linear-gradient(135deg, #1e293b, #0f172a);color:#fff;border-radius:16px 16px 0 0;padding:16px 20px">
+<div id="modal-tutorial-profile" class="modal-overlay hidden">
+  <div class="modal-box modal-lg" style="max-width:680px">
+    <div class="modal-header" style="background:linear-gradient(135deg, #042f2e, #0f766e);color:#fff;padding:16px 20px">
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:42px;height:42px;border-radius:50%;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px" id="tut-prof-avatar">T</div>
         <div>
-          <h3 style="margin:0;font-size:16px" id="tut-prof-name">Tutorial Learner</h3>
-          <p style="margin:2px 0 0;font-size:11px;color:#94a3b8" id="tut-prof-class">SS 3 (WAEC Exam Prep) &bull; Reg: TUT/2026/001</p>
+          <h3 style="margin:0;font-size:16px;color:#fff" id="tut-prof-name">Tutorial Learner</h3>
+          <p style="margin:2px 0 0;font-size:11px;color:#ccfbf1" id="tut-prof-class">SS 3 (WAEC Exam Prep) &bull; Reg: TUT/2026/001</p>
         </div>
       </div>
       <button class="modal-close" style="color:#fff" onclick="TenderCareApp.closeModal('modal-tutorial-profile')">&times;</button>
     </div>
-    <div style="padding:20px;max-height:80vh;overflow-y:auto" id="tut-prof-body">
+    <div class="modal-body" id="tut-prof-body">
       <!-- Populated via JS -->
     </div>
   </div>
 </div>
 
 <!-- Stakeholders Revenue Breakdown Modal -->
-<div id="modal-stakeholders-breakdown" class="modal-overlay hidden" onclick="if(event.target===this)TenderCareApp.closeModal('modal-stakeholders-breakdown')">
-  <div class="modal" style="max-width:760px;border-radius:16px">
-    <div class="modal-header" style="background:linear-gradient(135deg, #78350f, #b45309);color:#fff;border-radius:16px 16px 0 0;padding:18px 22px">
+<div id="modal-stakeholders-breakdown" class="modal-overlay hidden">
+  <div class="modal-box modal-lg" style="max-width:760px">
+    <div class="modal-header" style="background:linear-gradient(135deg, #78350f, #b45309);color:#fff;padding:18px 22px">
       <div>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <i class="fas fa-handshake" style="font-size:18px;color:#fde68a"></i>
-          <h3 style="margin:0;font-size:17px;font-weight:800">Stakeholders Revenue Portfolio &amp; Breakdown</h3>
+          <h3 style="margin:0;font-size:17px;font-weight:800;color:#fff">Stakeholders Revenue Portfolio &amp; Breakdown</h3>
           <span style="background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700">Official Ledger</span>
         </div>
         <p style="margin:3px 0 0;font-size:11px;color:#fef3c7">
@@ -3176,7 +3182,7 @@
       </div>
       <button class="modal-close" style="color:#fff" onclick="TenderCareApp.closeModal('modal-stakeholders-breakdown')">&times;</button>
     </div>
-    <div style="padding:22px;max-height:80vh;overflow-y:auto" id="stakeholders-breakdown-body">
+    <div class="modal-body" id="stakeholders-breakdown-body">
       <!-- Populated via JS -->
     </div>
   </div>
@@ -4115,10 +4121,10 @@
 
 <!-- ── BULK PAYMENT IMPORT MODAL ──────────────────────────────────────── -->
 <div class="modal-overlay hidden" id="modal-bulk-payment-import">
-  <div class="modal" style="max-width:780px;width:96vw;max-height:90vh;overflow-y:auto">
+  <div class="modal-box modal-lg" style="max-width:780px">
     <div class="modal-header" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff">
       <h3 style="color:#fff"><i class="fas fa-file-csv"></i> &nbsp;Bulk Import Payments from CSV</h3>
-      <button class="modal-close" onclick="TenderCareApp.closeModal('modal-bulk-payment-import')">&times;</button>
+      <button class="modal-close" style="color:#fff" onclick="TenderCareApp.closeModal('modal-bulk-payment-import')">&times;</button>
     </div>
     <div class="modal-body" style="padding:20px">
 
@@ -4613,12 +4619,12 @@
 <div id="toast" class="toast"></div>
 
 <!-- ═══════════════ SCRIPTS (Protected Production Bundles) ═══════════════ -->
-<script src="js/dist/crypto.min.js?v=20261202_v29"></script>
-<script src="js/dist/data.min.js?v=20261202_v29"></script>
-<script src="js/dist/auth.min.js?v=20261202_v29"></script>
-<script src="js/dist/reports.min.js?v=20261202_v29"></script>
-<script src="js/dist/app.min.js?v=20261202_v29"></script>
-<script type="module" src="js/dist/firebase-config.min.js?v=20261202_v29"></script>
+<script src="js/dist/crypto.min.js?v=20261204_v30"></script>
+<script src="js/dist/data.min.js?v=20261204_v30"></script>
+<script src="js/dist/auth.min.js?v=20261204_v30"></script>
+<script src="js/dist/reports.min.js?v=20261204_v30"></script>
+<script src="js/dist/app.min.js?v=20261204_v30"></script>
+<script type="module" src="js/dist/firebase-config.min.js?v=20261204_v30"></script>
 <script type="module">
   window.addEventListener("DOMContentLoaded", () => {
     // ── Firebase init & Realtime Listeners ──────────────────────────────

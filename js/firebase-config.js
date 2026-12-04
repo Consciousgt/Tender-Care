@@ -10,6 +10,8 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
   doc,
+  getDoc,
+  getDocFromServer,
   setDoc,
   deleteDoc,
   collection,
@@ -179,6 +181,23 @@ window.TenderCareFirebase = {
       }
       localDb._pendingDeletes = remaining;
     }
+
+    // 1b. Flush any pending schoolSettings / password update queued offline
+    try {
+      const pendingCfg = localStorage.getItem("tendercare_pending_config_sync");
+      if (pendingCfg) {
+        const parsedCfg = window.TenderCareCrypto
+          ? window.TenderCareCrypto.getSecureStorage(localStorage, "tendercare_pending_config_sync")
+          : JSON.parse(pendingCfg);
+        if (parsedCfg && typeof parsedCfg === "object") {
+          const res = await this.saveSchoolConfig(parsedCfg);
+          if (res && res.ok) {
+            localStorage.removeItem("tendercare_pending_config_sync");
+            console.log("[TenderCare Firebase] Flushed offline schoolSettings/password update to Cloud.");
+          }
+        }
+      }
+    } catch (_) {}
 
     // 2. Process pending offline uploads across all collections
     const collections = ["students", "payments", "expenses", "stocks", "stockSales", "stockRestocks", "staff", "salaries"];
@@ -632,23 +651,138 @@ window.TenderCareFirebase = {
   },
 
   // ── Institutional School Settings ───────────────────────────────────────
-  async saveSchoolConfig(config) {
-    if (!isFirebaseConfigured || !db || !config) { this._setSyncStatus("local", "Local Mode"); return; }
-    try {
-      const clean = this._sanitize(config);
-      if (Array.isArray(clean.adminCredentials)) {
-        clean.adminCredentials = clean.adminCredentials.map(acc => {
-          if (!acc || typeof acc !== "object") return acc;
-          const { password, ...safeAcc } = acc;
-          return safeAcc;
-        });
+  _sanitizeSchoolConfigPayload(config) {
+    const allowedTopKeys = [
+      "schoolName", "schoolShortName", "acronym", "motto", "address",
+      "email", "contactEmail", "websiteUrl", "phone", "adminContact",
+      "currentSession", "currentTerm", "currency", "currencySymbol",
+      "bankName", "bankAccountNumber", "bankAccountName", "tinNumber",
+      "bankDetails", "adminCredentials"
+    ];
+    const clean = {};
+    for (const k of allowedTopKeys) {
+      if (config[k] !== undefined && config[k] !== null) {
+        clean[k] = config[k];
       }
-      clean.updatedAt = new Date().toISOString();
+    }
+    if (!clean.schoolName || !String(clean.schoolName).trim()) clean.schoolName = "TENDER CARE SCHOOLS";
+    if (!clean.currentSession || !String(clean.currentSession).trim()) clean.currentSession = "2026/2027";
+    if (!clean.currentTerm || !String(clean.currentTerm).trim()) clean.currentTerm = "1st Term";
+
+    if (clean.bankDetails && typeof clean.bankDetails === "object") {
+      const b = {};
+      for (const bk of ["bankName", "name", "accountName", "accountNumber", "tinNumber"]) {
+        if (clean.bankDetails[bk] !== undefined && clean.bankDetails[bk] !== null) {
+          b[bk] = String(clean.bankDetails[bk]);
+        }
+      }
+      clean.bankDetails = b;
+    }
+
+    if (Array.isArray(clean.adminCredentials)) {
+      clean.adminCredentials = clean.adminCredentials
+        .slice(0, 10)
+        .filter(acc => acc && typeof acc === "object" && acc.username && acc.salt && acc.passwordHash)
+        .map(acc => ({
+          username: String(acc.username).trim(),
+          salt: String(acc.salt),
+          passwordHash: String(acc.passwordHash),
+          ...(acc.role ? { role: String(acc.role) } : {}),
+          ...(acc.name ? { name: String(acc.name) } : {})
+        }));
+    }
+
+    clean.updatedAt = new Date().toISOString();
+    return this._sanitize(clean);
+  },
+
+  _applyCloudSchoolConfig(cloudCfg) {
+    if (!cloudCfg || typeof cloudCfg !== "object") return null;
+    try {
+      const pendingRaw = localStorage.getItem("tendercare_pending_config_sync");
+      if (pendingRaw) return null; // Local pending password/settings update awaits upload
+    } catch (_) {}
+
+    try {
+      const localDb = window.TenderCareDB ? window.TenderCareDB.get() : null;
+      if (localDb) {
+        localDb.config = Object.assign({}, localDb.config || {}, cloudCfg);
+        window.TenderCareDB.save(localDb);
+      }
+      if (window.TenderCareCrypto) {
+        window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", cloudCfg);
+      } else {
+        localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cloudCfg));
+      }
+      if (Array.isArray(cloudCfg.adminCredentials) && cloudCfg.adminCredentials.length > 0) {
+        const safeCreds = cloudCfg.adminCredentials.map(acc => {
+          if (!acc || typeof acc !== "object") return acc;
+          const { password, ...rest } = acc;
+          return rest;
+        });
+        if (window.TenderCareCrypto) {
+          window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS", safeCreds);
+        } else {
+          localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(safeCreds));
+        }
+      }
+      if (window.TenderCareApp && window.TenderCareApp.applyConfigToDom) {
+        window.TenderCareApp.applyConfigToDom(cloudCfg);
+      }
+      return cloudCfg;
+    } catch (err) {
+      console.warn("[Firebase] Apply cloud schoolSettings note:", err.message);
+      return null;
+    }
+  },
+
+  async fetchSchoolConfig(timeoutMs = 3500) {
+    if (!isFirebaseConfigured || !db) return null;
+    const ref = doc(db, "schoolSettings", "institutionalConfig");
+    try {
+      const fetchPromise = (async () => {
+        try {
+          const snap = await getDocFromServer(ref);
+          return snap.exists() ? snap.data() : null;
+        } catch (_) {
+          const cached = await getDoc(ref);
+          return cached.exists() ? cached.data() : null;
+        }
+      })();
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), timeoutMs));
+      const cloudCfg = await Promise.race([fetchPromise, timeoutPromise]);
+      if (cloudCfg) {
+        return this._applyCloudSchoolConfig(cloudCfg);
+      }
+    } catch (e) {
+      console.warn("[TenderCare Firebase] fetchSchoolConfig note:", e.message);
+    }
+    return null;
+  },
+
+  async saveSchoolConfig(config) {
+    if (!config) return { ok: false, error: "No config provided" };
+    const clean = this._sanitizeSchoolConfigPayload(config);
+    if (!isFirebaseConfigured || !db) {
+      this._setSyncStatus("local", "Local Mode");
+      return { ok: false, localOnly: true, error: "Firebase not configured" };
+    }
+    try {
       await setDoc(doc(db, "schoolSettings", "institutionalConfig"), clean, { merge: true });
+      try { localStorage.removeItem("tendercare_pending_config_sync"); } catch (_) {}
       this._setSyncStatus("synced", "Cloud Synced");
-      console.log("[TenderCare Firebase] School configuration synced to cloud.");
+      console.log("[TenderCare Firebase] School configuration & credentials synced to cloud.");
+      return { ok: true };
     } catch (e) {
       console.warn("[TenderCare Firebase] saveSchoolConfig failed:", e.message);
+      try {
+        if (window.TenderCareCrypto) {
+          window.TenderCareCrypto.setSecureStorage(localStorage, "tendercare_pending_config_sync", clean);
+        } else {
+          localStorage.setItem("tendercare_pending_config_sync", JSON.stringify(clean));
+        }
+      } catch (_) {}
+      return { ok: false, error: e.message };
     }
   },
 
@@ -1023,37 +1157,7 @@ window.TenderCareFirebase = {
     // 11. Listen for Institutional School Settings
     onSnapshot(doc(db, "schoolSettings", "institutionalConfig"), docSnap => {
       if (!docSnap.exists()) return;
-      const cloudCfg = docSnap.data();
-      if (!cloudCfg || typeof cloudCfg !== "object") return;
-      try {
-        const localDb = window.TenderCareDB ? window.TenderCareDB.get() : null;
-        if (localDb) {
-          localDb.config = Object.assign({}, localDb.config || {}, cloudCfg);
-          window.TenderCareDB.save(localDb);
-        }
-        if (window.TenderCareCrypto) {
-          window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", cloudCfg);
-        } else {
-          localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(cloudCfg));
-        }
-        if (Array.isArray(cloudCfg.adminCredentials) && cloudCfg.adminCredentials.length > 0) {
-          const safeCreds = cloudCfg.adminCredentials.map(acc => {
-            if (!acc || typeof acc !== "object") return acc;
-            const { password, ...rest } = acc;
-            return rest;
-          });
-          if (window.TenderCareCrypto) {
-            window.TenderCareCrypto.setSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS", safeCreds);
-          } else {
-            localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(safeCreds));
-          }
-        }
-        if (window.TenderCareApp && window.TenderCareApp.applyConfigToDom) {
-          window.TenderCareApp.applyConfigToDom(cloudCfg);
-        }
-      } catch (err) {
-        console.warn("[Realtime] schoolSettings apply note:", err.message);
-      }
+      this._applyCloudSchoolConfig(docSnap.data());
     }, e => console.warn("[Realtime] schoolSettings sync warning:", e.message));
   }
 };
@@ -1068,5 +1172,11 @@ if (typeof window !== "undefined") {
         window.TenderCareFirebase.syncWithCloud(false);
       }
     }, 800);
+  } else if (path.includes("login.html") || path.includes("/admin")) {
+    setTimeout(() => {
+      if (window.TenderCareFirebase && window.TenderCareFirebase.fetchSchoolConfig) {
+        window.TenderCareFirebase.fetchSchoolConfig(3500);
+      }
+    }, 50);
   }
 }

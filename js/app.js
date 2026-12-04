@@ -147,12 +147,12 @@ const TenderCareApp = (() => {
     const enrollPayDate = document.getElementById("enroll-payment-date");
     if (enrollPayDate) enrollPayDate.value = new Date().toISOString().split("T")[0];
 
-    // Close mobile sidebar when clicking main content or outside
+    // Close mobile/tablet sidebar when clicking main content or outside
     const mainEl = document.getElementById("main");
     const sidebarEl = document.getElementById("sidebar");
     if (mainEl && sidebarEl) {
       mainEl.addEventListener("click", () => {
-        if (window.innerWidth < 768 && sidebarEl.classList.contains("open")) {
+        if (window.innerWidth <= 1024 && sidebarEl.classList.contains("open")) {
           sidebarEl.classList.remove("open");
           const _bd2 = document.getElementById("sidebar-backdrop");
           if (_bd2) _bd2.classList.remove("show");
@@ -160,19 +160,37 @@ const TenderCareApp = (() => {
       });
     }
 
-    // Dismiss modal when tapping outside or pressing Escape (Mobile friendly)
+    // Close open filter dropdowns when clicking outside
+    document.addEventListener("click", (e) => {
+      const dd = document.getElementById("exp-cat-dropdown");
+      const panel = document.getElementById("exp-cat-panel");
+      if (dd && panel && panel.style.display !== "none" && !dd.contains(e.target)) {
+        panel.style.display = "none";
+        const chev = document.getElementById("exp-cat-chevron");
+        if (chev) chev.style.transform = "rotate(0deg)";
+      }
+    });
+
+    // Dismiss modal properly via closeModal() when tapping backdrop or pressing Escape
     document.querySelectorAll(".modal-overlay").forEach(overlay => {
       overlay.addEventListener("click", (e) => {
-        if (e.target === overlay) overlay.classList.add("hidden");
+        if (e.target === overlay && overlay.id !== "modal-confirm") {
+          closeModal(overlay.id);
+        }
       });
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        document.querySelectorAll(".modal-overlay").forEach(m => m.classList.add("hidden"));
         const confirmEl = document.getElementById("modal-confirm");
-        if (confirmEl) {
+        if (confirmEl && !confirmEl.classList.contains("hidden")) {
           confirmEl.classList.add("hidden");
           confirmEl.style.setProperty("display", "none", "important");
+          return;
+        }
+        const openModals = Array.from(document.querySelectorAll(".modal-overlay:not(.hidden)"));
+        if (openModals.length > 0) {
+          const topModal = openModals[openModals.length - 1];
+          closeModal(topModal.id);
         }
       }
     });
@@ -203,6 +221,16 @@ const TenderCareApp = (() => {
 
   function switchTab(tab) {
     currentTab = tab;
+    // Ensure dropdown panels and open mobile/tablet drawers never stay covering the new tab
+    const expPanel = document.getElementById("exp-cat-panel");
+    if (expPanel) expPanel.style.display = "none";
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar && window.innerWidth <= 1024) {
+      sidebar.classList.remove("open");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (bd) bd.classList.remove("show");
+    }
+
     document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
     const section = document.getElementById(`view-${tab}`);
     if (section) section.classList.remove("hidden");
@@ -224,13 +252,8 @@ const TenderCareApp = (() => {
     else if (tab === "tutorial") loadTutorialTab();
     else if (tab === "settings") loadSettingsTab();
 
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar && window.innerWidth < 768) {
-      sidebar.classList.remove("open");
-      const bd = document.getElementById("sidebar-backdrop");
-      if (bd) bd.classList.remove("show");
-    }
-    // Update page title in header
+    // Update page title in header & scroll back to top
+    window.scrollTo({ top: 0, behavior: "instant" });
     const titles = {
       dashboard: "Dashboard", overview: "Income & Expenditure", learners: "All Learners",
       "class-hub": "Class Hub", clearance: "Clearance", payments: "Payments",
@@ -3263,6 +3286,17 @@ const TenderCareApp = (() => {
   function openModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    // Close open mobile drawer or filter panel so nothing overlaps the modal
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("show");
+    const expPanel = document.getElementById("exp-cat-panel");
+    if (expPanel) expPanel.style.display = "none";
+
+    // Stack above any already-open modal cleanly
+    const currentlyOpen = document.querySelectorAll(".modal-overlay:not(.hidden)").length;
+    el.style.zIndex = String(2000 + currentlyOpen * 10);
     el.classList.remove("hidden");
     // Only lock body the first time a modal opens (avoid double-locking)
     if (!document.body.classList.contains("modal-open")) {
@@ -3280,7 +3314,10 @@ const TenderCareApp = (() => {
 
   function closeModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
+    if (el) {
+      el.classList.add("hidden");
+      el.style.zIndex = "";
+    }
     const openModals = document.querySelectorAll(".modal-overlay:not(.hidden)");
     if (!openModals || openModals.length === 0) {
       document.body.classList.remove("modal-open");
@@ -5697,7 +5734,7 @@ const TenderCareApp = (() => {
         </div>
 
         <!-- 4 Key Inflow Categories -->
-        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;margin-bottom:18px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:10px;margin-bottom:18px">
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:10px">
             <div style="font-size:10.5px;color:var(--gray-500);font-weight:600">Monthly Tuition</div>
             <div style="font-size:15px;font-weight:800;color:#0f766e;margin-top:2px">₦${formatAmount(summary.monthlyTuitionRevenue, true)}</div>
@@ -5727,7 +5764,7 @@ const TenderCareApp = (() => {
 
         <!-- Monthly Timeline -->
         <h4 style="margin:16px 0 8px;font-size:12.5px;font-weight:700">Monthly Tuition Inflow Timeline</h4>
-        <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;margin-bottom:18px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(115px, 1fr));gap:8px;margin-bottom:18px">
           ${monthCards}
         </div>
 
@@ -5869,10 +5906,12 @@ const TenderCareApp = (() => {
     showToast("✓ System settings successfully updated and live!", "success");
   }
 
-  function changeAdminPasswordSubmit() {
+  async function changeAdminPasswordSubmit() {
+    const targetUser = (document.getElementById("set-admin-username")?.value || "admin").trim().toLowerCase();
     const oldPass = (document.getElementById("set-old-password")?.value || "").trim();
     const newPass = (document.getElementById("set-new-password")?.value || "").trim();
     const confirmPass = (document.getElementById("set-confirm-password")?.value || "").trim();
+    const submitBtn = document.getElementById("set-change-pwd-btn");
 
     if (!oldPass || !newPass) {
       showAlert("Please enter both current and new password.", "error");
@@ -5887,14 +5926,37 @@ const TenderCareApp = (() => {
       return;
     }
 
-    const res = TenderCareDB.updateAdminPassword ? TenderCareDB.updateAdminPassword(oldPass, newPass) : { success: false, message: "Method not available" };
+    const origHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:4px"></i> Saving to Cloud Backend...';
+    }
+
+    const res = TenderCareDB.updateAdminPassword ? TenderCareDB.updateAdminPassword(oldPass, newPass, targetUser) : { success: false, message: "Method not available" };
     if (res.success) {
+      let cloudRes = null;
+      if (res.cloudPromise && typeof res.cloudPromise.then === "function") {
+        try { cloudRes = await res.cloudPromise; } catch (_) {}
+      } else if (res.updatedCfg && window.TenderCareFirebase && window.TenderCareFirebase.saveSchoolConfig) {
+        try { cloudRes = await window.TenderCareFirebase.saveSchoolConfig(res.updatedCfg); } catch (_) {}
+      }
+
       document.getElementById("set-old-password").value = "";
       document.getElementById("set-new-password").value = "";
       document.getElementById("set-confirm-password").value = "";
-      showToast("✓ Administrator password updated successfully!", "success");
+
+      if (cloudRes && cloudRes.ok) {
+        showToast(`✓ Password for "${targetUser}" updated & synced to Cloud Backend!`, "success");
+      } else {
+        showToast(`✓ Password updated locally and queued for Cloud Sync on reconnect.`, "warning");
+      }
     } else {
       showAlert(res.message, "error");
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origHtml;
     }
   }
 

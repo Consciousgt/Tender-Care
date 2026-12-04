@@ -176,9 +176,10 @@
   </div>
 
   <!-- Scripts (Minified & Protected Production Bundles) -->
-  <script src="js/dist/crypto.min.js?v=20261202_v29"></script>
-  <script src="js/dist/data.min.js?v=20261202_v29"></script>
-  <script src="js/dist/auth.min.js?v=20261202_v29"></script>
+  <script src="js/dist/crypto.min.js?v=20261204_v30"></script>
+  <script src="js/dist/data.min.js?v=20261204_v30"></script>
+  <script src="js/dist/auth.min.js?v=20261204_v30"></script>
+  <script type="module" src="js/dist/firebase-config.min.js?v=20261204_v30"></script>
   <script>
     function togglePasswordVisibility() {
       const input = document.getElementById("login-password");
@@ -199,21 +200,36 @@
 
     document.getElementById("toggle-pwd-btn")?.addEventListener("click", togglePasswordVisibility);
 
-    document.getElementById("admin-login-form").addEventListener("submit", function(e) {
+    document.getElementById("admin-login-form").addEventListener("submit", async function(e) {
       e.preventDefault();
       const username = document.getElementById("login-username").value;
       const pass = document.getElementById("login-password").value;
       const errorBox = document.getElementById("login-error-msg");
       const errorText = document.getElementById("error-text");
+      const submitBtn = document.getElementById("login-btn-submit");
+      const origHtml = submitBtn ? submitBtn.innerHTML : "";
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Verifying Security & Cloud Sync...</span>';
+      }
+      try {
+        if (window.TenderCareFirebase && typeof window.TenderCareFirebase.fetchSchoolConfig === "function") {
+          await window.TenderCareFirebase.fetchSchoolConfig(2500);
+        }
+      } catch (_) {}
 
       const result = TenderCareAuth.login(username, pass);
       if (result.success) {
         errorBox.classList.add("hidden");
-        // Redirect to dashboard
         window.location.href = "dashboard.html";
       } else {
         errorText.textContent = result.message;
         errorBox.classList.remove("hidden");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origHtml;
+        }
       }
     });
 

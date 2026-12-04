@@ -393,7 +393,7 @@ class TenderCareDB {
     return log;
   }
 
-  static updateAdminPassword(oldPassword, newPassword) {
+  static updateAdminPassword(oldPassword, newPassword, targetUsername = "admin") {
     if (!newPassword || newPassword.length < 6) {
       return { success: false, message: "New password must be at least 6 characters." };
     }
@@ -419,22 +419,25 @@ class TenderCareDB {
 
     const oldPassClean = String(oldPassword || "").trim();
     const newPassClean = String(newPassword || "").trim();
-    const adminAccount = creds.find(c => String(c.username || "").toLowerCase() === "admin");
+    const cleanTarget = String(targetUsername || "admin").trim().toLowerCase();
+    const targetAccount = creds.find(c => String(c.username || "").toLowerCase() === cleanTarget);
 
-    const matchesOld = adminAccount && (C ? C.verifyPassword(oldPassClean, adminAccount) : adminAccount.password === oldPassClean);
+    const matchesOld = targetAccount && (C ? C.verifyPassword(oldPassClean, targetAccount) : targetAccount.password === oldPassClean);
     if (!matchesOld) {
       return { success: false, message: "Current password does not match administrative records." };
     }
 
     if (C) {
       const newSalt = C.generateSalt(16);
-      adminAccount.salt = newSalt;
-      adminAccount.passwordHash = C.hashPassword(newPassClean, newSalt);
-      delete adminAccount.password;
+      targetAccount.salt = newSalt;
+      targetAccount.passwordHash = C.hashPassword(newPassClean, newSalt);
+      delete targetAccount.password;
     } else {
-      adminAccount.password = newPassClean;
+      targetAccount.password = newPassClean;
     }
 
+    let cloudPromise = null;
+    let updatedCfg = null;
     try {
       if (C) C.setSecureStorage(localStorage, "TENDERCARE_ADMIN_CREDS", creds);
       else localStorage.setItem("TENDERCARE_ADMIN_CREDS", JSON.stringify(creds));
@@ -445,7 +448,7 @@ class TenderCareDB {
         data.config.adminCredentials = creds;
         this.save(data);
       }
-      const updatedCfg = Object.assign({}, this.getConfig(), { adminCredentials: creds });
+      updatedCfg = Object.assign({}, this.getConfig(), { adminCredentials: creds });
       if (C) C.setSecureStorage(localStorage, "TENDERCARE_SCHOOL_CONFIG", updatedCfg);
       else localStorage.setItem("TENDERCARE_SCHOOL_CONFIG", JSON.stringify(updatedCfg));
 
@@ -453,7 +456,7 @@ class TenderCareDB {
         window.TENDERCARE_CONFIG.adminCredentials = creds;
       }
       if (typeof window !== "undefined" && window.TenderCareFirebase && window.TenderCareFirebase.saveSchoolConfig) {
-        window.TenderCareFirebase.saveSchoolConfig(updatedCfg);
+        cloudPromise = window.TenderCareFirebase.saveSchoolConfig(updatedCfg);
       }
     } catch (e) {
       console.warn("Could not save admin credentials:", e);
@@ -462,12 +465,12 @@ class TenderCareDB {
     try {
       this.addAuditLog({
         action: "UPDATE_PASSWORD",
-        performedBy: "Root Administrator",
-        details: "Administrator password updated successfully via System Settings"
+        performedBy: sessionStorage.getItem("tendercare_admin_username") || "Root Administrator",
+        details: `Password updated for account "${cleanTarget}" via System Settings`
       });
     } catch (_) {}
 
-    return { success: true, message: "Admin password successfully updated." };
+    return { success: true, message: "Admin password successfully updated.", cloudPromise, updatedCfg };
   }
 
 
