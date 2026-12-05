@@ -2,7 +2,7 @@
  * Tender Care Schools — Service Worker v1.0
  * Offline-first app shell caching for iOS & Android PWA
  */
-const CACHE_NAME = 'tendercare-bursariq-v4';
+const CACHE_NAME = 'tendercare-bursariq-v5';
 const OFFLINE_URL = './index.html';
 
 const PRE_CACHE = [
@@ -12,12 +12,12 @@ const PRE_CACHE = [
   './dashboard.html',
   './manifest.json',
   './css/custom.css',
-  './js/dist/crypto.min.js?v=20261204_v31',
-  './js/dist/data.min.js?v=20261204_v31',
-  './js/dist/auth.min.js?v=20261204_v31',
-  './js/dist/app.min.js?v=20261204_v31',
-  './js/dist/reports.min.js?v=20261204_v31',
-  './js/dist/firebase-config.min.js?v=20261204_v31',
+  './js/dist/crypto.min.js?v=20261205_v32',
+  './js/dist/data.min.js?v=20261205_v32',
+  './js/dist/auth.min.js?v=20261205_v32',
+  './js/dist/app.min.js?v=20261205_v32',
+  './js/dist/reports.min.js?v=20261205_v32',
+  './js/dist/firebase-config.min.js?v=20261205_v32',
   './assets/images/bursariq-logo.png'
 ];
 

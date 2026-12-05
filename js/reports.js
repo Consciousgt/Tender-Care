@@ -3867,9 +3867,14 @@ const TenderCareReports = (() => {
     var nextSession    = options.nextSession || cfg.currentSession || '2026/2027';
     var resumptionDate = options.resumptionDate || 'Before Resumption';
     var issueDate      = options.issueDate || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    var studentFeeMap  = options.studentFeeMap || {};
-    var additionalFees = Array.isArray(options.additionalFees) ? options.additionalFees : [];
-    var termLabel      = nextTerm + (nextSession ? ' \u2014 ' + nextSession : '');
+    var studentFeeMap      = options.studentFeeMap || {};
+    var studentFeeItemsMap = options.studentFeeItemsMap || {};
+    var additionalFees     = Array.isArray(options.additionalFees) ? options.additionalFees : [];
+    var termLabel          = nextTerm + (nextSession ? ' \u2014 ' + nextSession : '');
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     if (!students || !students.length) {
       alert('No active learners found for bill generation.');
@@ -3927,7 +3932,7 @@ const TenderCareReports = (() => {
 
       var arrears     = getStudentArrears(s);
 
-      // Build additional fee rows
+      // Build shared additional fee rows + individual learner unique items
       var addRowsHtml = '';
       var addTotal = 0;
       additionalFees.forEach(function(feeItem) {
@@ -3935,7 +3940,21 @@ const TenderCareReports = (() => {
         var feeName = (feeItem.name || '').trim();
         if (feeAmt > 0 && feeName) {
           addTotal += feeAmt;
-          addRowsHtml += '<tr><td class="item-name">' + feeName + '</td><td class="amt">' + currency + fmt(feeAmt) + '</td></tr>';
+          addRowsHtml += '<tr><td class="item-name">' + esc(feeName) + '</td><td class="amt">' + currency + fmt(feeAmt) + '</td></tr>';
+        }
+      });
+
+      var individualItems = Array.isArray(studentFeeItemsMap[s.id])
+        ? studentFeeItemsMap[s.id]
+        : (Array.isArray(s.nextTermExtraItems) ? s.nextTermExtraItems : []);
+      var extraCount = 0;
+      individualItems.forEach(function(extraItem) {
+        var extraAmt = Number(extraItem && extraItem.amount) || 0;
+        var extraName = (extraItem && extraItem.name ? String(extraItem.name) : '').trim();
+        if (extraAmt > 0 && extraName) {
+          addTotal += extraAmt;
+          extraCount++;
+          addRowsHtml += '<tr class="row-individual"><td class="item-name"><span class="badge-individual">INDIVIDUAL</span> ' + esc(extraName) + '</td><td class="amt">' + currency + fmt(extraAmt) + '</td></tr>';
         }
       });
 
@@ -3991,7 +4010,7 @@ const TenderCareReports = (() => {
         + '</div>'
 
         + '<!-- Itemized Fee Schedule -->'
-        + '<table class="inv-fee-table' + (additionalFees.length >= 3 ? ' compact' : '') + '">'
+        + '<table class="inv-fee-table' + ((additionalFees.length + extraCount) >= 3 ? ' compact' : '') + '">'
         +   '<thead>'
         +     '<tr>'
         +       '<th>PARTICULARS / FEE BREAKDOWN</th>'
@@ -4354,6 +4373,8 @@ const TenderCareReports = (() => {
       + '.badge-arrears { background: #dc2626; color: #fff; font-size: 6.5px; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-right: 3px; }'
       + '.row-cleared { background: #f0fdf4; }'
       + '.badge-cleared { background: #16a34a; color: #fff; font-size: 6.5px; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-right: 3px; }'
+      + '.row-individual { background: #fffbeb; }'
+      + '.badge-individual { background: #d97706; color: #fff; font-size: 6px; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }'
       + '.text-red { color: #b91c1c; }'
       + '.text-green { color: #15803d; }'
       + '.row-total td {'

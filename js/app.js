@@ -1111,6 +1111,128 @@ const TenderCareApp = (() => {
     return items.reduce(function(sum, it) { return sum + it.amount; }, 0);
   }
 
+  // ── Per-Learner Unique Next-Term Bill Items ──────────────────────────────
+  function getStudentNextTermExtraItems(studentOrId) {
+    const s = typeof studentOrId === 'object' ? studentOrId : TenderCareDB.getStudentById(studentOrId);
+    if (!s || !Array.isArray(s.nextTermExtraItems)) return [];
+    return s.nextTermExtraItems
+      .filter(it => it && String(it.name || '').trim() && Number(it.amount) >= 0)
+      .map(it => ({ name: String(it.name).trim(), amount: Math.round((Number(it.amount) || 0) * 100) / 100 }));
+  }
+
+  function _updateEditProfileExtraItemsSummary(studentId) {
+    const el = document.getElementById('edit-s-extra-items-summary');
+    if (!el) return;
+    const items = getStudentNextTermExtraItems(studentId);
+    if (!items.length) {
+      el.textContent = 'None added — only shared class fees apply';
+      return;
+    }
+    const total = items.reduce((s, it) => s + it.amount, 0);
+    el.innerHTML = '<strong>' + items.length + ' unique item' + (items.length === 1 ? '' : 's') + '</strong> (&#8358;' + formatAmount(total, true) + '): ' +
+      items.map(it => _escape(it.name) + ' (&#8358;' + formatAmount(it.amount, true) + ')').join(', ');
+  }
+
+  function openLearnerBillItemsModal(studentId) {
+    const s = TenderCareDB.getStudentById(studentId);
+    if (!s) return showAlert('Please select or save a valid learner first.', 'error');
+    const idEl = document.getElementById('lbi-student-id');
+    const subEl = document.getElementById('lbi-student-subtitle');
+    const container = document.getElementById('lbi-items-container');
+    if (!idEl || !container) return;
+
+    idEl.value = s.id;
+    const sName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || 'Learner';
+    if (subEl) subEl.textContent = sName + ' • ' + (s.currentClass || 'Unassigned') + ' • ' + (s.regNo || s.id);
+
+    container.innerHTML = '';
+    const existing = getStudentNextTermExtraItems(s);
+    if (existing.length > 0) {
+      existing.forEach(it => addLearnerBillItemRow(it.name, it.amount));
+    } else {
+      addLearnerBillItemRow('', 0);
+    }
+    updateLearnerBillItemsSummary();
+    openModal('modal-learner-bill-items');
+  }
+
+  function addLearnerBillItemRow(defaultName = '', defaultAmount = 0) {
+    const container = document.getElementById('lbi-items-container');
+    if (!container) return;
+    if (container.querySelectorAll('.lbi-item-row').length >= 20) {
+      return showToast('Maximum 20 unique items per learner.', 'warning');
+    }
+    const amtVal = (defaultAmount !== undefined && defaultAmount !== null && Number(defaultAmount) > 0) ? Number(defaultAmount) : '';
+    const row = document.createElement('div');
+    row.className = 'lbi-item-row';
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;flex-wrap:wrap';
+    row.innerHTML =
+      '<i class="fas fa-receipt" style="color:#d97706;font-size:12px"></i>' +
+      '<input type="text" class="form-control lbi-item-name" placeholder="Item Name (e.g. Bus Fare, Boarding, Special Uniform)" value="' + _escape(defaultName || '') + '" maxlength="120" style="flex:2;min-width:160px;font-size:12.5px;padding:6px 10px" oninput="TenderCareApp.updateLearnerBillItemsSummary()">' +
+      '<div style="display:flex;align-items:center;gap:4px;flex:1;min-width:115px">' +
+        '<span style="font-size:12px;font-weight:700;color:#64748b">\u20a6</span>' +
+        '<input type="number" class="form-control lbi-item-amount" placeholder="Amount" value="' + amtVal + '" min="0" step="100" style="width:100%;font-size:12.5px;padding:6px 8px;font-weight:700;text-align:right" oninput="TenderCareApp.updateLearnerBillItemsSummary()">' +
+      '</div>' +
+      '<button type="button" class="btn-icon btn-danger" onclick="TenderCareApp.removeLearnerBillItemRow(this)" title="Remove item"><i class="fas fa-trash-alt"></i></button>';
+    container.appendChild(row);
+    updateLearnerBillItemsSummary();
+  }
+
+  function removeLearnerBillItemRow(btn) {
+    const row = btn.closest('.lbi-item-row');
+    if (row) {
+      row.remove();
+      updateLearnerBillItemsSummary();
+    }
+  }
+
+  function updateLearnerBillItemsSummary() {
+    const items = [];
+    document.querySelectorAll('#lbi-items-container .lbi-item-row').forEach(r => {
+      const name = (r.querySelector('.lbi-item-name')?.value || '').trim();
+      const amt = parseFloat(r.querySelector('.lbi-item-amount')?.value || '0') || 0;
+      if (name && amt > 0) items.push({ name, amount: Math.round(amt * 100) / 100 });
+    });
+    const total = items.reduce((s, it) => s + it.amount, 0);
+    const subEl = document.getElementById('lbi-subtotal');
+    if (subEl) {
+      subEl.textContent = '\u20a6' + formatAmount(total, true) + ' (' + items.length + ' item' + (items.length === 1 ? '' : 's') + ')';
+    }
+    return items;
+  }
+
+  function clearAllLearnerBillItems() {
+    const container = document.getElementById('lbi-items-container');
+    if (container) container.innerHTML = '';
+    updateLearnerBillItemsSummary();
+  }
+
+  function saveLearnerBillItems() {
+    const studentId = document.getElementById('lbi-student-id')?.value;
+    if (!studentId) return;
+    const rows = document.querySelectorAll('#lbi-items-container .lbi-item-row');
+    const items = [];
+    for (const r of rows) {
+      const name = (r.querySelector('.lbi-item-name')?.value || '').trim();
+      const amtRaw = r.querySelector('.lbi-item-amount')?.value;
+      const amt = parseFloat(amtRaw || '0') || 0;
+      if (name && amt <= 0) {
+        return showAlert(`Please enter a valid positive amount for "${name}".`, 'warning');
+      }
+      if (!name && amt > 0) {
+        return showAlert('Please enter an item name for every billed amount.', 'warning');
+      }
+      if (name && amt > 0) {
+        items.push({ name: name.slice(0, 120), amount: Math.round(amt * 100) / 100 });
+      }
+    }
+    TenderCareDB.updateStudent(studentId, { nextTermExtraItems: items });
+    closeModal('modal-learner-bill-items');
+    renderFeeNoticeRoster();
+    _updateEditProfileExtraItemsSummary(studentId);
+    showToast(`✓ Saved ${items.length} unique next-term bill item${items.length === 1 ? '' : 's'} for learner!`, 'success');
+  }
+
   // Interactive Learner Next Term Fees Worksheet
   function renderFeeNoticeRoster() {
     var tbody = document.getElementById('fn-roster-tbody');
@@ -1154,7 +1276,7 @@ const TenderCareApp = (() => {
     var additionalTotal = getAdditionalFeesTotal();
 
     if (!students.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:16px;color:#94a3b8;font-style:italic">No active learners match the selected filter.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;color:#94a3b8;font-style:italic">No active learners match the selected filter.</td></tr>';
       return;
     }
 
@@ -1162,6 +1284,8 @@ const TenderCareApp = (() => {
       var sName = (s.firstName ? (s.firstName + ' ' + (s.lastName || '')) : (s.name || '')).trim();
       var sClass = s.currentClass || s.class || '&mdash;';
       var nextFee = (s.nextTermFee !== undefined && s.nextTermFee !== null && s.nextTermFee !== '') ? Number(s.nextTermFee) : (Number(s.termFee) || 0);
+      var extraItems = getStudentNextTermExtraItems(s);
+      var extraTotal = extraItems.reduce(function(sum, it) { return sum + (Number(it.amount) || 0); }, 0);
 
       var arrears = 0;
       if (typeof TenderCareDB !== 'undefined' && typeof TenderCareDB.getStudentBalance === 'function') {
@@ -1171,24 +1295,37 @@ const TenderCareApp = (() => {
         arrears = Number(s.pastArrears || s.arrears) || 0;
       }
 
-      var totalRow = nextFee + additionalTotal + arrears;
+      var totalRow = nextFee + additionalTotal + extraTotal + arrears;
+      var safeId = _escape(s.id);
+      var extraCellHtml = extraItems.length > 0
+        ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+            '<span style="font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fde68a;padding:2px 7px;border-radius:10px;white-space:nowrap">' +
+              extraItems.length + ' item' + (extraItems.length === 1 ? '' : 's') + ' &bull; \u20a6' + formatAmount(extraTotal, true) +
+            '</span>' +
+            '<button type="button" class="btn-sm" style="background:#fff;border:1px solid #f59e0b;color:#b45309;border-radius:5px;padding:2px 7px;font-size:10.5px;font-weight:700;cursor:pointer" onclick="TenderCareApp.openLearnerBillItemsModal(\'' + safeId + '\')"><i class="fas fa-edit"></i> Edit</button>' +
+          '</div>' +
+          '<div style="font-size:10px;color:#64748b;margin-top:2px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+            extraItems.map(function(it) { return _escape(it.name); }).join(', ') +
+          '</div>'
+        : '<button type="button" class="btn-sm" style="background:#f8fafc;border:1px dashed #cbd5e1;color:#475569;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer" onclick="TenderCareApp.openLearnerBillItemsModal(\'' + safeId + '\')"><i class="fas fa-plus"></i> Add Item</button>';
 
       return '<tr>' +
         '<td style="text-align:center;color:#94a3b8;font-weight:600;padding:6px 8px">' + (idx + 1) + '</td>' +
-        '<td style="padding:6px 8px"><b style="color:#0f172a">' + sName + '</b><div style="font-size:10.5px;color:#64748b;font-family:monospace">' + (s.regNo || s.id || '') + '</div></td>' +
-        '<td style="padding:6px 8px"><span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:10.5px">' + sClass + '</span></td>' +
+        '<td style="padding:6px 8px"><b style="color:#0f172a">' + _escape(sName) + '</b><div style="font-size:10.5px;color:#64748b;font-family:monospace">' + _escape(s.regNo || s.id || '') + '</div></td>' +
+        '<td style="padding:6px 8px"><span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:10.5px">' + _escape(sClass) + '</span></td>' +
         '<td style="padding:6px 8px;text-align:right;color:#64748b">\u20a6' + formatAmount(s.termFee || 0, true) + '</td>' +
         '<td style="padding:6px 8px;text-align:right">' +
-          '<input type="number" class="fn-student-fee-input" data-student-id="' + s.id + '" data-arrears="' + arrears + '" value="' + nextFee + '" min="0" step="500" style="width:115px;padding:3px 6px;font-size:12px;font-weight:700;color:#0d9488;border:1.5px solid #5eead4;border-radius:4px;text-align:right" oninput="TenderCareApp.onRosterFeeInput(this)">' +
+          '<input type="number" class="fn-student-fee-input" data-student-id="' + safeId + '" data-arrears="' + arrears + '" data-extra-total="' + extraTotal + '" value="' + nextFee + '" min="0" step="500" style="width:115px;padding:3px 6px;font-size:12px;font-weight:700;color:#0d9488;border:1.5px solid #5eead4;border-radius:4px;text-align:right" oninput="TenderCareApp.onRosterFeeInput(this)">' +
         '</td>' +
+        '<td style="padding:6px 8px">' + extraCellHtml + '</td>' +
         '<td style="padding:6px 8px;text-align:right;font-weight:700;color:' + (arrears > 0 ? '#b91c1c' : '#15803d') + '">' +
           (arrears > 0 ? '\u20a6' + formatAmount(arrears, true) : '\u2713 \u20a60.00') +
         '</td>' +
-        '<td style="padding:6px 8px;text-align:right;font-weight:800;color:#0b2b48" id="fn-row-total-' + s.id + '">' +
+        '<td style="padding:6px 8px;text-align:right;font-weight:800;color:#0b2b48" id="fn-row-total-' + safeId + '">' +
           '\u20a6' + formatAmount(totalRow, true) +
         '</td>' +
         '<td style="padding:6px 8px;text-align:center">' +
-          '<button type="button" class="btn-sm" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer" onclick="TenderCareApp.printSingleStudentBill(\'' + s.id + '\')" title="Print Bill for ' + sName.replace(/"/g, '&quot;') + '">' +
+          '<button type="button" class="btn-sm" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer" onclick="TenderCareApp.printSingleStudentBill(\'' + safeId + '\')" title="Print Bill for ' + _escape(sName) + '">' +
             '<i class="fas fa-print"></i> Bill' +
           '</button>' +
         '</td>' +
@@ -1199,9 +1336,10 @@ const TenderCareApp = (() => {
   function onRosterFeeInput(inputEl) {
     var studentId = inputEl.getAttribute('data-student-id');
     var arrears = Number(inputEl.getAttribute('data-arrears')) || 0;
+    var extraTotal = Number(inputEl.getAttribute('data-extra-total')) || 0;
     var fee = parseFloat(inputEl.value) || 0;
     var addTotal = getAdditionalFeesTotal();
-    var total = fee + addTotal + arrears;
+    var total = fee + addTotal + extraTotal + arrears;
     var totalCell = document.getElementById('fn-row-total-' + studentId);
     if (totalCell) {
       totalCell.textContent = '\u20a6' + formatAmount(total, true);
@@ -1243,6 +1381,8 @@ const TenderCareApp = (() => {
 
     var feeMap = {};
     feeMap[studentId] = customFee;
+    var feeItemsMap = {};
+    feeItemsMap[studentId] = getStudentNextTermExtraItems(student);
 
     // Auto-save customized fee to student profile in DB
     try {
@@ -1256,6 +1396,7 @@ const TenderCareApp = (() => {
       nextSession: nextSession,
       resumptionDate: resumptionDate,
       studentFeeMap: feeMap,
+      studentFeeItemsMap: feeItemsMap,
       additionalFees: additionalFees,
       bankDetails: {
         name: bankName,
@@ -1331,11 +1472,17 @@ const TenderCareApp = (() => {
       }
     });
 
+    var studentFeeItemsMap = {};
+    students.forEach(function(st) {
+      studentFeeItemsMap[st.id] = getStudentNextTermExtraItems(st);
+    });
+
     TenderCareReports.printFeeNotices(students, {
       nextTerm: nextTerm,
       nextSession: nextSession,
       resumptionDate: resumptionDate,
       studentFeeMap: studentFeeMap,
+      studentFeeItemsMap: studentFeeItemsMap,
       additionalFees: additionalFees,
       bankDetails: {
         name: bankName,
@@ -3555,6 +3702,7 @@ const TenderCareApp = (() => {
       if (el) el.oninput = updatePreview;
     });
     updatePreview();
+    _updateEditProfileExtraItemsSummary(studentId);
 
     openModal('modal-edit-student');
   }
@@ -6089,6 +6237,13 @@ const TenderCareApp = (() => {
     removeAdditionalFeeRow,
     updateAdditionalFeesSummary,
     getAdditionalFeeItems,
+    getStudentNextTermExtraItems,
+    openLearnerBillItemsModal,
+    addLearnerBillItemRow,
+    removeLearnerBillItemRow,
+    updateLearnerBillItemsSummary,
+    clearAllLearnerBillItems,
+    saveLearnerBillItems,
     renderFeeNoticeRoster,
     onRosterFeeInput,
     applyBatchNextTermFee,

@@ -12,7 +12,8 @@ rules_version = '2';
 //    Learners across Primary, Junior College, Senior College.
 //    Required: id, regNo, firstName, lastName, currentClass, enrolledDate
 //    Optional: gender, dob, parentName, parentPhone, parentEmail, address,
-//              status, arrears, openingArrears, termFee, nextTermFee, section,
+//              status, arrears, openingArrears, termFee, nextTermFee,
+//              nextTermExtraItems (list <= 20 of {name, amount}), section,
 //              clearanceStatus, clearanceDate, examPassId, clearanceNote,
 //              avatar, updatedAt, _pendingUpload
 //
@@ -211,6 +212,40 @@ service cloud.firestore {
     // ===============================================================
 
     // 1. STUDENTS
+    function isValidNextTermExtraItem(item) {
+      return item is map &&
+        item.keys().size() <= 3 &&
+        item.keys().hasAll(['name', 'amount']) &&
+        item.keys().hasOnly(['name', 'amount']) &&
+        item.name is string && item.name.size() >= 1 && item.name.size() <= 120 &&
+        item.amount is number && item.amount >= 0 && item.amount <= 100000000;
+    }
+
+    function isValidNextTermExtraItemsList(items) {
+      return items is list &&
+        items.size() <= 20 &&
+        (items.size() < 1 || isValidNextTermExtraItem(items[0])) &&
+        (items.size() < 2 || isValidNextTermExtraItem(items[1])) &&
+        (items.size() < 3 || isValidNextTermExtraItem(items[2])) &&
+        (items.size() < 4 || isValidNextTermExtraItem(items[3])) &&
+        (items.size() < 5 || isValidNextTermExtraItem(items[4])) &&
+        (items.size() < 6 || isValidNextTermExtraItem(items[5])) &&
+        (items.size() < 7 || isValidNextTermExtraItem(items[6])) &&
+        (items.size() < 8 || isValidNextTermExtraItem(items[7])) &&
+        (items.size() < 9 || isValidNextTermExtraItem(items[8])) &&
+        (items.size() < 10 || isValidNextTermExtraItem(items[9])) &&
+        (items.size() < 11 || isValidNextTermExtraItem(items[10])) &&
+        (items.size() < 12 || isValidNextTermExtraItem(items[11])) &&
+        (items.size() < 13 || isValidNextTermExtraItem(items[12])) &&
+        (items.size() < 14 || isValidNextTermExtraItem(items[13])) &&
+        (items.size() < 15 || isValidNextTermExtraItem(items[14])) &&
+        (items.size() < 16 || isValidNextTermExtraItem(items[15])) &&
+        (items.size() < 17 || isValidNextTermExtraItem(items[16])) &&
+        (items.size() < 18 || isValidNextTermExtraItem(items[17])) &&
+        (items.size() < 19 || isValidNextTermExtraItem(items[18])) &&
+        (items.size() < 20 || isValidNextTermExtraItem(items[19]));
+    }
+
     function isValidStudent(studentId) {
       let data = request.resource.data;
       return hasRequiredFields(['id', 'regNo', 'firstName', 'lastName', 'currentClass', 'enrolledDate']) &&
@@ -218,9 +253,9 @@ service cloud.firestore {
           'id', 'regNo', 'firstName', 'lastName', 'gender', 'dob',
           'currentClass', 'parentName', 'parentPhone', 'parentEmail',
           'address', 'enrolledDate', 'status', 'arrears', 'openingArrears',
-          'termFee', 'nextTermFee', 'section', 'clearanceStatus',
-          'clearanceDate', 'examPassId', 'clearanceNote', 'avatar',
-          'updatedAt', '_pendingUpload'
+          'termFee', 'nextTermFee', 'nextTermExtraItems', 'section',
+          'clearanceStatus', 'clearanceDate', 'examPassId', 'clearanceNote',
+          'avatar', 'updatedAt', '_pendingUpload'
         ]) &&
         data.id == studentId &&
         validStringLength('id', 3, 70) &&
@@ -240,6 +275,7 @@ service cloud.firestore {
         validOptionalNonNegNumber('openingArrears', 100000000) &&
         validOptionalNonNegNumber('termFee', 100000000) &&
         validOptionalNonNegNumber('nextTermFee', 100000000) &&
+        (!('nextTermExtraItems' in data) || data.nextTermExtraItems == null || isValidNextTermExtraItemsList(data.nextTermExtraItems)) &&
         (!('section' in data) || data.section in ['primary', 'junior', 'senior']) &&
         validOptionalString('clearanceStatus', 0, 50) &&
         validOptionalString('clearanceDate', 0, 50) &&
